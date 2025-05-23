@@ -43,6 +43,9 @@ interface ApiService {
     @POST("update_school_details.php") // New PHP file
     suspend fun updateSchoolDetails(@Body request: SchoolUpdateRequest): Response<ApiResponse>
 
+    @GET("get_admins_by_school.php") // New PHP file
+    suspend fun getAdminsBySchool(@Query("school_id") schoolId: String): Response<AdminListResponse>
+
     companion object {
         // Correct BASE_URL for emulator to access localhost within CommunicationBookAPI directory
         private const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
@@ -119,4 +122,17 @@ data class SchoolUpdateRequest(
     @SerializedName("date") val date: String,
     @SerializedName("theme_color") val themeColor: String,
     @SerializedName("school_logo_base64") val schoolLogoBase64: String? = null
+)
+
+data class AdminListResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("admins") val admins: List<Admin>
+)
+
+data class Admin(
+    @SerializedName("id") val id: String,
+    @SerializedName("name") val name: String,
+    @SerializedName("gmail") val gmail: String,
+    @SerializedName("profile_url") val profileUrl: String? // Nullable if profile might not exist
 )

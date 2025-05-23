@@ -1,3 +1,6 @@
+// SchoolDetailActivity.kt
+// This file should be in your main package, e.g., com.example.communicationbook
+
 package com.example.communicationbook
 
 import android.app.Activity
@@ -68,20 +71,27 @@ class SchoolDetailActivity : AppCompatActivity() {
         }
 
         binding.btnUpdateSchool.setOnClickListener {
-            // Removed the Toast and TODO, now launching the UpdateSchoolActivity
             currentSchoolId?.let { id ->
                 val intent = Intent(this, UpdateSchoolActivity::class.java)
-                intent.putExtra("school_id", id) // Pass the school ID to the update activity
-                updateSchoolLauncher.launch(intent) // Launch using the defined launcher
+                intent.putExtra("school_id", id)
+                updateSchoolLauncher.launch(intent)
             } ?: run {
                 Toast.makeText(this, "School ID is not available for update.", Toast.LENGTH_SHORT).show()
             }
         }
 
+        // --- MODIFIED SECTION ---
         binding.cardAdmin.setOnClickListener {
-            Toast.makeText(this, "Admin details for ${currentSchoolId} coming soon!", Toast.LENGTH_SHORT).show()
-            // TODO: Navigate to Admin list/details page for this school
+            // Navigate to AdminListActivity, passing the school ID
+            currentSchoolId?.let { id ->
+                val intent = Intent(this, AdminListActivity::class.java)
+                intent.putExtra("SCHOOL_ID", id) // Key should match what AdminListActivity expects
+                startActivity(intent)
+            } ?: run {
+                Toast.makeText(this, "School ID not available to view admins.", Toast.LENGTH_SHORT).show()
+            }
         }
+        // --- END MODIFIED SECTION ---
 
         binding.cardFranchise.setOnClickListener {
             Toast.makeText(this, "Franchise details for ${currentSchoolId} coming soon!", Toast.LENGTH_SHORT).show()
