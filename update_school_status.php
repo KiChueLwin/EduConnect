@@ -26,9 +26,7 @@ if (empty($schoolId) || empty($status)) {
     exit();
 }
 
-// --- Update Data in Database ---
-// Update the 'school' table, setting 'schStatus' for the given 'schID'
-// Table name is 'school' (singular) as confirmed
+
 $sql = "UPDATE school SET schStatus = ? WHERE schID = ?";
 
 // Prepare statement
@@ -40,10 +38,7 @@ if ($stmt === false) {
     exit();
 }
 
-// Bind parameters
-// 'ss' corresponds to:
-// 1. status (string) - $status
-// 2. schoolId (string) - $schoolId
+
 $stmt->bind_param("ss", $status, $schoolId);
 
 // Execute statement
