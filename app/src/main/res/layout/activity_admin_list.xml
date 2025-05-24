@@ -46,16 +46,26 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.cardview.widget.CardView>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_admin_list"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:padding="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+    <TextView
+        android:id="@+id/tv_no_admins"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No Admins yet!!"
+        android:textSize="18sp"
+        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@+id/toolbar_card_view"
-        tools:listitem="@layout/item_admin" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" /> <androidx.recyclerview.widget.RecyclerView
+    android:id="@+id/rv_admin_list"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:padding="8dp"
+    app:layout_constraintBottom_toBottomOf="parent"
+    app:layout_constraintEnd_toEndOf="parent"
+    app:layout_constraintStart_toStartOf="parent"
+    app:layout_constraintTop_toBottomOf="@+id/toolbar_card_view"
+    tools:listitem="@layout/item_admin" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add_admin"

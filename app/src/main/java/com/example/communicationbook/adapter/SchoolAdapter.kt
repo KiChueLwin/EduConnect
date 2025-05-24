@@ -1,4 +1,4 @@
-package com.example.communicationbook
+package com.example.communicationbook.adapter
 
 import android.content.Intent // Import for Intent
 import android.util.Log
@@ -9,6 +9,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.example.communicationbook.R
+import com.example.communicationbook.SchoolDetailActivity
 import com.example.communicationbook.network.School
 
 class SchoolAdapter(private val schools: MutableList<School>) :

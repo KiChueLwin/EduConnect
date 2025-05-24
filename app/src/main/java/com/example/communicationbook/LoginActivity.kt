@@ -70,7 +70,7 @@ class LoginActivity : AppCompatActivity() {
                                 // Login successful message
                                 Toast.makeText(this@LoginActivity, message, Toast.LENGTH_LONG).show()
                                 // TODO: Navigate to next activity (e.g., Dashboard)
-                                 val intent = Intent(this@LoginActivity, AddSchoolActivity::class.java)
+                                 val intent = Intent(this@LoginActivity, SchoolListActivity::class.java)
                                  startActivity(intent)
                                 // finish()
                             } else {

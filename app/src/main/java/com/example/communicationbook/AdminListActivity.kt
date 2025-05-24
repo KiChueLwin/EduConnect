@@ -1,119 +1,135 @@
-// AdminListActivity.kt
-// This file should be in your main package, e.g., com.example.communicationbook
-
 package com.example.communicationbook
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts // Import for ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.communicationbook.adapter.AdminAdapter // Make sure this import is correct
+import com.example.communicationbook.adapter.AdminAdapter
 import com.example.communicationbook.network.ApiService
-import com.example.communicationbook.network.AdminListResponse // Make sure this import is correct
+import com.example.communicationbook.network.AdminListResponse
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers // Import for Dispatchers
-import kotlinx.coroutines.withContext // Import for withContext
-import java.io.IOException // Import for IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
 
 class AdminListActivity : AppCompatActivity() {
 
     private lateinit var rvAdminList: RecyclerView
     private lateinit var fabAddAdmin: FloatingActionButton
-    private lateinit var ivHome: ImageView // Home icon to navigate to SchoolListActivity
+    private lateinit var ivHome: ImageView
+    private lateinit var tvNoAdmins: TextView
     private var schoolId: String? = null
+
+    // Launcher for AddAdminActivity
+    private val addAdminLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            // Admin was successfully added, refresh the list
+            schoolId?.let { fetchAdmins(it) }
+            Toast.makeText(this, "Admin added successfully!", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_admin_list) // Make sure this layout file exists
+        setContentView(R.layout.activity_admin_list)
 
         rvAdminList = findViewById(R.id.rv_admin_list)
         fabAddAdmin = findViewById(R.id.fab_add_admin)
-        ivHome = findViewById(R.id.iv_home) // Initialize the home icon
+        ivHome = findViewById(R.id.iv_home)
+        tvNoAdmins = findViewById(R.id.tv_no_admins)
 
         rvAdminList.layoutManager = LinearLayoutManager(this)
 
-        // Get school ID passed from SchoolDetailActivity
-        schoolId = intent.getStringExtra("SCHOOL_ID") // Ensure key matches SchoolDetailActivity
+        schoolId = intent.getStringExtra("SCHOOL_ID")
 
         if (schoolId.isNullOrEmpty()) {
             Toast.makeText(this, "Error: School ID not provided.", Toast.LENGTH_LONG).show()
-            finish() // Close activity if no school ID
+            finish()
             return
         }
 
-        // Load admins for the current school
         fetchAdmins(schoolId!!)
 
-        // Floating Action Button click listener
         fabAddAdmin.setOnClickListener {
-            Toast.makeText(this, "Add new admin (Coming Soon!)", Toast.LENGTH_SHORT).show()
-            // Future: Start AddAdminActivity here, passing schoolId
-            // val intent = Intent(this, AddAdminActivity::class.java)
-            // intent.putExtra("SCHOOL_ID", schoolId)
-            // startActivity(intent)
+            if (schoolId.isNullOrEmpty()) {
+                Toast.makeText(this, "Error: School ID is missing, cannot add admin.", Toast.LENGTH_LONG).show()
+                Log.e("AdminListActivity", "Attempted to add admin with null or empty schoolId.")
+                return@setOnClickListener
+            }
+            Log.d("AdminListActivity", "Launching AddAdminActivity with School ID: $schoolId")
+            val intent = Intent(this, AddAdminActivity::class.java)
+            intent.putExtra("SCHOOL_ID", schoolId)
+            addAdminLauncher.launch(intent)
         }
 
-        // Home icon click listener
         ivHome.setOnClickListener {
             val intent = Intent(this, SchoolListActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
             startActivity(intent)
-            finish() // Finish current activity to clear back stack
+            finish()
         }
     }
 
     private fun fetchAdmins(schoolId: String) {
         lifecycleScope.launch {
-            // Optional: Show a loading indicator if you have one in activity_admin_list.xml
-            // progressBar.visibility = View.VISIBLE
-
             try {
-                val response = withContext(Dispatchers.IO) { // Perform network operation on IO thread
+                val response = withContext(Dispatchers.IO) {
                     ApiService.create().getAdminsBySchool(schoolId)
                 }
 
-                withContext(Dispatchers.Main) { // Switch back to Main thread for UI updates
+                withContext(Dispatchers.Main) {
                     if (response.isSuccessful && response.body() != null) {
                         val adminListResponse = response.body()
                         if (adminListResponse?.status == "success") {
                             val admins = adminListResponse.admins
                             if (admins.isNotEmpty()) {
+                                rvAdminList.visibility = View.VISIBLE
+                                tvNoAdmins.visibility = View.GONE
                                 val adapter = AdminAdapter(admins)
                                 rvAdminList.adapter = adapter
                             } else {
-                                Toast.makeText(this@AdminListActivity, "No admins found for this school.", Toast.LENGTH_SHORT).show()
-                                rvAdminList.adapter = AdminAdapter(emptyList()) // Clear list if no admins
+                                rvAdminList.visibility = View.GONE
+                                tvNoAdmins.visibility = View.VISIBLE
                             }
                         } else {
                             Toast.makeText(this@AdminListActivity, "API Error: ${adminListResponse?.message}", Toast.LENGTH_LONG).show()
                             Log.e("AdminListActivity", "API Error: ${adminListResponse?.message} for School ID: $schoolId")
+                            rvAdminList.visibility = View.GONE
+                            tvNoAdmins.visibility = View.GONE
                         }
                     } else {
                         val errorBody = response.errorBody()?.string()
                         val errorMessage = "Network/API Error: ${response.code()} - ${response.message()}\n$errorBody"
                         Log.e("AdminListActivity", errorMessage)
                         Toast.makeText(this@AdminListActivity, errorMessage, Toast.LENGTH_LONG).show()
+                        rvAdminList.visibility = View.GONE
+                        tvNoAdmins.visibility = View.GONE
                     }
                 }
             } catch (e: IOException) {
                 withContext(Dispatchers.Main) {
                     Log.e("AdminListActivity", "Error fetching admins (Network): ${e.message}", e)
                     Toast.makeText(this@AdminListActivity, "Network error: ${e.message}", Toast.LENGTH_LONG).show()
+                    rvAdminList.visibility = View.GONE
+                    tvNoAdmins.visibility = View.GONE
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     Log.e("AdminListActivity", "Error fetching admins (General): ${e.message}", e)
                     Toast.makeText(this@AdminListActivity, "An unexpected error occurred: ${e.message}", Toast.LENGTH_LONG).show()
+                    rvAdminList.visibility = View.GONE
+                    tvNoAdmins.visibility = View.GONE
                 }
-            } finally {
-                // Optional: Hide loading indicator
-                // progressBar.visibility = View.GONE
             }
         }
     }

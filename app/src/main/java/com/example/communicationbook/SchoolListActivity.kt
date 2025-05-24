@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.communicationbook.adapter.SchoolAdapter
 import com.example.communicationbook.databinding.ActivitySchoolListBinding
 import com.example.communicationbook.network.ApiService
 import com.example.communicationbook.network.School
@@ -23,12 +24,12 @@ class SchoolListActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySchoolListBinding
     private lateinit var schoolAdapter: SchoolAdapter
-    private val schoolsList = mutableListOf<School>() // The actual data list
+    private val schoolsList = mutableListOf<School>()
     private val apiService: ApiService by lazy {
         ApiService.create()
     }
 
-    private var searchJob: Job? = null // To manage debounce for search
+    private var searchJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,31 +42,30 @@ class SchoolListActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        schoolAdapter = SchoolAdapter(schoolsList)
+        // --- CORRECTION HERE ---
+        // The SchoolAdapter now handles clicks internally, so no lambda is needed in the constructor.
+        schoolAdapter = SchoolAdapter(schoolsList) // Remove the { school -> ... } lambda
+        // -----------------------
+
         binding.recyclerViewSchools.apply {
             layoutManager = LinearLayoutManager(this@SchoolListActivity)
             adapter = schoolAdapter
         }
-
-
     }
 
     private fun setupListeners() {
-        // Floating Action Button for Add School
         binding.btnAddSchoolFloating.setOnClickListener {
             val intent = Intent(this, AddSchoolActivity::class.java)
             startActivity(intent)
         }
 
-        // Search box functionality
         binding.txtSearchSchool.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                // Cancel any previous search job to debounce
                 searchJob?.cancel()
                 searchJob = lifecycleScope.launch {
-                    delay(500) // Debounce delay: wait 500ms after user stops typing
-                    fetchSchools(s.toString()) // Trigger search with current text
+                    delay(500)
+                    fetchSchools(s.toString())
                 }
             }
             override fun afterTextChanged(s: Editable?) {}
@@ -92,25 +92,22 @@ class SchoolListActivity : AppCompatActivity() {
                                 binding.recyclerViewSchools.visibility = View.VISIBLE
                                 binding.tvNoSchoolsMessage.visibility = View.GONE
                             } else {
-                                // No schools found (either initially or after search)
                                 binding.recyclerViewSchools.visibility = View.GONE
                                 binding.tvNoSchoolsMessage.visibility = View.VISIBLE
                                 binding.tvNoSchoolsMessage.text = if (searchQuery.isNullOrEmpty()) {
-                                    "No schools created yet." // Message when no schools at all
+                                    "No schools created yet."
                                 } else {
-                                    "No schools matching \"$searchQuery\" found." // Message for search
+                                    "No schools matching \"$searchQuery\" found."
                                 }
-                                schoolAdapter.updateSchools(emptyList()) // Clear adapter
+                                schoolAdapter.updateSchools(emptyList())
                             }
                         } else {
-                            // API returned success code but with an error message from PHP
                             Toast.makeText(this@SchoolListActivity, "API Error: ${schoolListResponse?.message ?: "Unknown API error"}", Toast.LENGTH_LONG).show()
                             binding.tvNoSchoolsMessage.visibility = View.VISIBLE
                             binding.tvNoSchoolsMessage.text = "Error loading schools: ${schoolListResponse?.message}"
                             schoolAdapter.updateSchools(emptyList())
                         }
                     } else {
-                        // HTTP error (e.g., 404, 500, etc.)
                         val errorBody = response.errorBody()?.string()
                         Toast.makeText(this@SchoolListActivity, "Network Error (${response.code()}): $errorBody", Toast.LENGTH_LONG).show()
                         binding.tvNoSchoolsMessage.visibility = View.VISIBLE
@@ -119,7 +116,6 @@ class SchoolListActivity : AppCompatActivity() {
                     }
                 }
             } catch (e: IOException) {
-                // Handle network connectivity issues (no internet, server unreachable)
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@SchoolListActivity, "Network connection error: ${e.message}", Toast.LENGTH_LONG).show()
                     binding.tvNoSchoolsMessage.visibility = View.VISIBLE
@@ -127,7 +123,6 @@ class SchoolListActivity : AppCompatActivity() {
                     schoolAdapter.updateSchools(emptyList())
                 }
             } catch (e: Exception) {
-                // Catch any other unexpected errors
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@SchoolListActivity, "An unexpected error occurred: ${e.message}", Toast.LENGTH_LONG).show()
                     binding.tvNoSchoolsMessage.visibility = View.VISIBLE
@@ -144,7 +139,6 @@ class SchoolListActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Refresh the list when returning to this activity (e.g., after adding a new school)
         fetchSchools()
     }
 }

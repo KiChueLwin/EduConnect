@@ -18,6 +18,15 @@
         android:theme="@style/Theme.CommunicationBook"
         tools:targetApi="31">
         <activity
+            android:name=".UpdateAdminActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminDetailsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddAdminActivity"
+            android:exported="false" />
+        <activity
             android:name=".AdminListActivity"
             android:exported="false" />
         <activity
