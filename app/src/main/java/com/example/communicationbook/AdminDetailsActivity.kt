@@ -25,11 +25,12 @@ class AdminDetailsActivity : AppCompatActivity() {
     private val apiService = ApiService.create()
     private var adminId: String? = null
 
-    // Launcher to handle result from UpdateAdminActivity
-    private val updateAdminLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    // Launcher to handle result from UpdateAdminActivity or ChangeAdminPasswordActivity
+    private val activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            // If UpdateAdminActivity finished with RESULT_OK, it means an update was successful
-            // Refresh the admin details on this page
+            // If the launched activity finished with RESULT_OK, it means an update/change was successful
+            // Refresh the admin details on this page. This is good practice even if password change
+            // doesn't directly affect the displayed details, it ensures consistency.
             adminId?.let { fetchAdminDetails() }
         }
     }
@@ -58,13 +59,23 @@ class AdminDetailsActivity : AppCompatActivity() {
                 val intent = Intent(this, UpdateAdminActivity::class.java).apply {
                     putExtra("ADMIN_ID", id)
                 }
-                updateAdminLauncher.launch(intent) // Use the launcher to get a result back
+                activityResultLauncher.launch(intent) // Use the launcher to get a result back
             }
         }
 
         binding.btnDeleteAdmin.setOnClickListener {
             adminId?.let { id ->
                 showDeleteConfirmationDialog(id) // Call the confirmation dialog
+            }
+        }
+
+        // NEW: Change Password button listener
+        binding.btnChangePassword.setOnClickListener {
+            adminId?.let { id ->
+                val intent = Intent(this, ChangeAdminPasswordActivity::class.java).apply {
+                    putExtra("ADMIN_ID", id) // Pass the admin ID
+                }
+                activityResultLauncher.launch(intent) // Use the launcher
             }
         }
 

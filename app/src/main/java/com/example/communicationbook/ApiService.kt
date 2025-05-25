@@ -72,6 +72,9 @@ interface ApiService {
     @POST("update_admin_details.php")
     suspend fun updateAdminDetails(@Body request: AdminUpdateRequest): Response<ApiResponse>
 
+    @POST("change_admin_password.php") // <--- NEW API ENDPOINT
+    suspend fun changeAdminPassword(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
+
     companion object {
         private const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
 
@@ -172,3 +175,8 @@ data class AdminUpdateRequest(
     @SerializedName("admin_profile_base64") val adminProfileBase64: String? = null // Optional: for new image
 )
 
+data class AdminPasswordChangeRequest(
+    @SerializedName("admin_id") val adminId: String,
+    @SerializedName("current_password") val currentPassword: String,
+    @SerializedName("new_password") val newPassword: String
+)

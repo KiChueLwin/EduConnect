@@ -1,222 +1,277 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#f2f5fc"
+    android:fillViewport="true"
     tools:context=".AdminDetailsActivity">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/headerAdminDetail"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:padding="24dp">
 
-        <ImageView
-            android:id="@+id/iconProfileAdminDetail"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_profile"
-            android:contentDescription="Profile Icon"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:tint="#A91A24"
-            android:layout_marginStart="16dp" />
-
-        <TextView
-            android:id="@+id/adminDetailTitle"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/headerAdminDetail"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Admin Details"
-            android:textColor="#333333"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            app:layout_constraintStart_toEndOf="@id/iconProfileAdminDetail"
-            app:layout_constraintEnd_toStartOf="@id/iconBackAdminDetail"
+            android:layout_marginTop="24dp"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
-        <ImageView
-            android:id="@+id/iconBackAdminDetail"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic_arrow_back"
-            android:contentDescription="Go Back"
-            android:clickable="true"
-            android:focusable="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:tint="#A91A24"
-            android:layout_marginEnd="16dp" />
+            <ImageView
+                android:id="@+id/iconBackAdminDetail"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_arrow_back"
+                android:contentDescription="Back Icon"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:tint="#A91A24"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackgroundBorderless" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/adminDetailsTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="Admin Details"
+                android:textColor="#333333"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                app:layout_constraintStart_toEndOf="@id/iconBackAdminDetail"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp" />
 
-    <ScrollView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
-        app:layout_constraintTop_toBottomOf="@id/headerAdminDetail"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <androidx.cardview.widget.CardView
+            android:id="@+id/adminProfileCardView"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/white">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Admin Profile"
-                        android:textStyle="bold"
-                        android:textSize="18sp"
-                        android:textColor="#333333"
-                        android:layout_marginBottom="8dp"/>
-
-                    <com.makeramen.roundedimageview.RoundedImageView
-                        android:id="@+id/imageViewAdminProfileDetail"
-                        android:layout_width="120dp"
-                        android:layout_height="120dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/default_profile_icon"
-                        android:background="#E0E0E0"
-                        android:layout_marginBottom="8dp"
-                        app:riv_corner_radius="60dp"
-                        app:riv_oval="true" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardAdminDetails"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp"
-                app:cardBackgroundColor="@android:color/white">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Admin Information"
-                        android:textStyle="bold"
-                        android:textSize="18sp"
-                        android:textColor="#333333"
-                        android:layout_marginBottom="8dp"/>
-
-                    <LinearLayout style="@style/DetailRow">
-                        <TextView style="@style/DetailLabel" android:text="ID:"/>
-                        <TextView android:id="@+id/tvDetailAdminId" style="@style/DetailValue" tools:text="ADM001"/>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/DetailRow">
-                        <TextView style="@style/DetailLabel" android:text="Name:"/>
-                        <TextView android:id="@+id/tvDetailAdminName" style="@style/DetailValue" tools:text="John Doe"/>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/DetailRow">
-                        <TextView style="@style/DetailLabel" android:text="Gmail:"/>
-                        <TextView android:id="@+id/tvDetailAdminGmail" style="@style/DetailValue" tools:text="john.doe@example.com"/>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/DetailRow">
-                        <TextView style="@style/DetailLabel" android:text="Phone:"/>
-                        <TextView android:id="@+id/tvDetailAdminPhone" style="@style/DetailValue" tools:text="+1234567890"/>
-                    </LinearLayout>
-
-                    <LinearLayout style="@style/DetailRow">
-                        <TextView style="@style/DetailLabel" android:text="Status:"/>
-                        <TextView android:id="@+id/tvDetailAdminStatus" style="@style/DetailValue" tools:text="Active"/>
-                    </LinearLayout>
-
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            android:layout_marginTop="32dp"
+            app:cardBackgroundColor="@android:color/white"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
+            app:layout_constraintTop_toBottomOf="@id/headerAdminDetail"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                android:gravity="center_horizontal"
-                android:layout_marginBottom="16dp">
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Admin Profile"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="16dp"
+                    android:layout_gravity="center_horizontal"/>
+
+                <com.makeramen.roundedimageview.RoundedImageView
+                    android:id="@+id/imageViewAdminProfileDetail"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:layout_gravity="center_horizontal"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/default_profile_icon"
+                    android:background="#E0E0E0"
+                    android:layout_marginBottom="24dp"
+                    app:riv_corner_radius="60dp"
+                    app:riv_oval="true"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Admin Information"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginBottom="12dp"/>
+
+                <TableLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stretchColumns="1">
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ID:"
+                            android:textColor="#555555"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:paddingEnd="8dp"/>
+                        <TextView
+                            android:id="@+id/tvDetailAdminId"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="A001"
+                            android:textColor="#333333"
+                            android:textSize="16sp"/>
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Name:"
+                            android:textColor="#555555"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:paddingEnd="8dp"/>
+                        <TextView
+                            android:id="@+id/tvDetailAdminName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="John Doe"
+                            android:textColor="#333333"
+                            android:textSize="16sp"/>
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Gmail:"
+                            android:textColor="#555555"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:paddingEnd="8dp"/>
+                        <TextView
+                            android:id="@+id/tvDetailAdminGmail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="john.doe@example.com"
+                            android:textColor="#333333"
+                            android:textSize="16sp"/>
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Phone:"
+                            android:textColor="#555555"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:paddingEnd="8dp"/>
+                        <TextView
+                            android:id="@+id/tvDetailAdminPhone"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="09123456789"
+                            android:textColor="#333333"
+                            android:textSize="16sp"/>
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Status:"
+                            android:textColor="#555555"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:paddingEnd="8dp"/>
+                        <TextView
+                            android:id="@+id/tvDetailAdminStatus"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Active"
+                            android:textColor="#333333"
+                            android:textSize="16sp"/>
+                    </TableRow>
+
+                </TableLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center">
+
+                    <Button
+                        android:id="@+id/btnDeleteAdmin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="8dp"
+                        android:backgroundTint="#A91A24"
+                        android:padding="12dp"
+                        android:text="Delete"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        style="@style/Widget.MaterialComponents.Button" />
+
+                    <Button
+                        android:id="@+id/btnUpdateAdmin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:backgroundTint="#A91A24"
+                        android:padding="12dp"
+                        android:text="Update"
+                        android:textColor="#FFFFFF"
+                        android:textSize="16sp"
+                        style="@style/Widget.MaterialComponents.Button" />
+                </LinearLayout>
 
                 <Button
-                    android:id="@+id/btnDeleteAdmin"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
-                    android:layout_width="0dp"
+                    android:id="@+id/btnChangePassword"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
-                    android:text="Delete"
-                    android:textColor="#A91A24"
-                    app:icon="@drawable/ic_delete"
-                    app:iconTint="#A91A24"
-                    app:strokeColor="#A91A24"
-                    app:cornerRadius="8dp"
-                    android:paddingVertical="12dp"
-                    android:textSize="16sp" />
+                    android:layout_marginTop="16dp"
+                    android:backgroundTint="#607D8B"
+                    android:padding="12dp"
+                    android:text="Change Password"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp"
+                    style="@style/Widget.MaterialComponents.Button" />
 
-                <Button
-                    android:id="@+id/btnUpdateAdmin"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
-                    android:layout_width="0dp"
+                <ProgressBar
+                    android:id="@+id/progressBarAdminDetail"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="Update"
-                    android:textColor="#A91A24"
-                    app:icon="@drawable/ic_edit"
-                    app:iconTint="#A91A24"
-                    app:strokeColor="#A91A24"
-                    app:cornerRadius="8dp"
-                    android:paddingVertical="12dp"
-                    android:textSize="16sp" />
+                    android:layout_gravity="center"
+                    android:layout_marginTop="24dp"
+                    android:visibility="gone" />
+
             </LinearLayout>
 
-            <ProgressBar
-                android:id="@+id/progressBarAdminDetail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:visibility="gone"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"/>
+        </androidx.cardview.widget.CardView>
 
-        </LinearLayout>
-    </ScrollView>
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
