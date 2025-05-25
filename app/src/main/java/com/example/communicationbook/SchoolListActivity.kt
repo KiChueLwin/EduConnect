@@ -70,6 +70,15 @@ class SchoolListActivity : AppCompatActivity() {
             }
             override fun afterTextChanged(s: Editable?) {}
         })
+
+        // Add click listener for the profile icon
+        binding.iconProfileSchoolList.setOnClickListener {
+            val intent = Intent(this, MainAdminDetailsActivity::class.java)
+            // TODO: Pass the main admin ID to the MainAdminDetailsActivity
+            // Based on your database, the main admin ID is 'MA0001'
+            intent.putExtra("MAIN_ADMIN_ID", "MA0001") // Pass the fixed ID
+            startActivity(intent)
+        }
     }
 
     private fun fetchSchools(searchQuery: String? = null) {
@@ -115,14 +124,14 @@ class SchoolListActivity : AppCompatActivity() {
                         schoolAdapter.updateSchools(emptyList())
                     }
                 }
-            } catch (e: IOException) {
+            } catch (e: IOException) { // This catch block was misplaced
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@SchoolListActivity, "Network connection error: ${e.message}", Toast.LENGTH_LONG).show()
                     binding.tvNoSchoolsMessage.visibility = View.VISIBLE
                     binding.tvNoSchoolsMessage.text = "Connection error. Please check your internet."
                     schoolAdapter.updateSchools(emptyList())
                 }
-            } catch (e: Exception) {
+            } catch (e: Exception) { // This catch block was misplaced
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@SchoolListActivity, "An unexpected error occurred: ${e.message}", Toast.LENGTH_LONG).show()
                     binding.tvNoSchoolsMessage.visibility = View.VISIBLE

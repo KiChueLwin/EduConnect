@@ -75,6 +75,9 @@ interface ApiService {
     @POST("change_admin_password.php") // <--- NEW API ENDPOINT
     suspend fun changeAdminPassword(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
 
+    @GET("get_main_admin_details.php")
+    suspend fun getMainAdminDetails(@Query("madminID") madminID: String): Response<MainAdminDetailsResponse>
+
     companion object {
         private const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
 
@@ -179,4 +182,17 @@ data class AdminPasswordChangeRequest(
     @SerializedName("admin_id") val adminId: String,
     @SerializedName("current_password") val currentPassword: String,
     @SerializedName("new_password") val newPassword: String
+)
+
+data class MainAdmin(
+    val madminID: String,
+    val madminName: String,
+    val madminGmail: String,
+    val madminPassword: String // Be cautious with plain text, only for internal use if not hashed
+)
+
+data class MainAdminDetailsResponse(
+    val status: String,
+    val message: String,
+    val mainAdmin: MainAdmin?
 )
