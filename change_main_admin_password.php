@@ -1,13 +1,13 @@
 <?php
-// TEMPORARY: Enable full error reporting for debugging
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ini_set('log_errors', 1);
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); // Adjust this path as needed
+ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
 
 header("Content-Type: application/json"); // Indicate that the response is JSON
 
-include 'db_connect.php'; // Your database connection file
+include 'db_connect.php';
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -17,7 +17,7 @@ if ($conn->connect_error) {
     exit();
 }
 
-// --- Receive Data from Android (JSON POST Body) ---
+// Receive Data from Android (JSON POST Body) 
 $json = file_get_contents('php://input');
 $data = json_decode($json, true);
 
@@ -38,7 +38,7 @@ error_log("DEBUG PHP (change_main_admin_password.php): Received Current Password
 error_log("DEBUG PHP (change_main_admin_password.php): Received New Password: '" . $newPassword . "'");
 
 
-// --- Input Validation ---
+// Input Validation 
 if (empty($madminID) || empty($currentPassword) || empty($newPassword)) {
     error_log("DEBUG PHP (change_main_admin_password.php): Missing required fields for password change.");
     echo json_encode(["status" => "error", "message" => "All fields are required."]);
@@ -46,7 +46,7 @@ if (empty($madminID) || empty($currentPassword) || empty($newPassword)) {
     exit();
 }
 
-// --- Step 1: Verify current password (plain text comparison) ---
+// Verify current password 
 $sql_check = "SELECT madminPassword FROM mainadmin WHERE madminID = ?";
 $stmt_check = $conn->prepare($sql_check);
 
@@ -81,7 +81,7 @@ if ($currentPassword !== $storedPassword) {
     exit();
 }
 
-// --- Step 2: Update password (plain text update) ---
+// Update password 
 $sql_update = "UPDATE mainadmin SET madminPassword = ? WHERE madminID = ?";
 $stmt_update = $conn->prepare($sql_update);
 

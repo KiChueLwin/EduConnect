@@ -1,13 +1,13 @@
 <?php
-// TEMPORARY: Enable full error reporting for debugging
-ini_set('display_errors', 1); // Crucial: Enable error display for immediate feedback
+
+ini_set('display_errors', 1); 
 error_reporting(E_ALL); // Report all errors
 ini_set('log_errors', 1);
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); // Adjust this path as needed
+ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
 
 header("Content-Type: application/json"); // Indicate that the response is JSON
 
-include 'db_connect.php'; // Ensure this file exists and defines your DB credentials
+include 'db_connect.php'; 
 
 // Create connection
 $conn = new mysqli($servername, $username, $password, $dbname);
@@ -19,7 +19,7 @@ if ($conn->connect_error) {
     exit();
 }
 
-// --- Receive Data from Android (JSON POST Body) ---
+// Receive Data from Android (JSON POST Body)
 $json = file_get_contents('php://input');
 $data = json_decode($json, true);
 
@@ -47,7 +47,7 @@ if (empty($adminId) || empty($currentPassword) || empty($newPassword)) {
     exit();
 }
 
-// 1. Verify current password
+//  Verify current password
 $sql = "SELECT adminPassword FROM admin WHERE adminID = ?";
 $stmt = $conn->prepare($sql);
 if ($stmt === false) {
@@ -75,7 +75,7 @@ error_log("DEBUG PHP (change_admin_password.php): Stored hashed password from DB
 error_log("DEBUG PHP (change_admin_password.php): Length of stored hash: " . strlen($hashedCurrentPasswordFromDB));
 error_log("DEBUG PHP (change_admin_password.php): Attempting password_verify(user_input: '$currentPassword', db_hash: '$hashedCurrentPasswordFromDB')");
 error_log("DEBUG PHP (change_admin_password.php): Length of user input password: " . strlen($currentPassword));
-// Also try to hash the currentPassword received from Android for comparison (for debugging ONLY)
+// Also try to hash the currentPassword received from Android for comparison 
 $debug_hash_of_input = password_hash($currentPassword, PASSWORD_DEFAULT);
 error_log("DEBUG PHP (change_admin_password.php): Debug hash of current_password from Android: '" . $debug_hash_of_input . "'");
 
@@ -94,12 +94,12 @@ if (!password_verify($currentPassword, $hashedCurrentPasswordFromDB)) {
 
 error_log("DEBUG PHP (change_admin_password.php): Password verification SUCCESS for Admin ID: " . $adminId);
 
-// 2. Hash the new password
+
 $hashedNewPassword = password_hash($newPassword, PASSWORD_DEFAULT);
 
 error_log("DEBUG PHP (change_admin_password.php): Hashed new password: '" . $hashedNewPassword . "'");
 
-// 3. Update the password in the database
+//Update the password
 $sql = "UPDATE admin SET adminPassword = ? WHERE adminID = ?";
 $stmt = $conn->prepare($sql);
 if ($stmt === false) {
@@ -123,7 +123,7 @@ if ($stmt->execute()) {
     echo json_encode(["status" => "error", "message" => "Failed to change password: " . $stmt->error]);
 }
 
-// --- Close Connections ---
+
 $stmt->close();
 $conn->close();
 

@@ -1,9 +1,9 @@
 <?php
-// TEMPORARY: Enable full error reporting for debugging
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ini_set('log_errors', 1);
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); // Adjust this path as needed
+ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
 
 header("Content-Type: application/json");
 
@@ -43,13 +43,12 @@ $result = $stmt->get_result();
 
 if ($result->num_rows > 0) {
     $row = $result->fetch_assoc();
-    // Do NOT send the password directly in the response for a live app
-    // For debugging, we are sending it for now, but remove madminPassword for production
+    
     $mainAdmin = [
         "madminID" => $row['madminID'],
         "madminName" => $row['madminName'],
         "madminGmail" => $row['madminGmail'],
-        "madminPassword" => $row['madminPassword'] // WARNING: Sending plain text password. Remove for production!
+        "madminPassword" => $row['madminPassword'] // WARNING: Sending plain text password.
     ];
     echo json_encode(["status" => "success", "message" => "Main Admin details fetched successfully.", "mainAdmin" => $mainAdmin]);
 } else {

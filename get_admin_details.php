@@ -1,13 +1,13 @@
 <?php
-// TEMPORARY: Enable full error reporting for debugging
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ini_set('log_errors', 1);
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); // Adjust this path as needed
+ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
 
 header("Content-Type: application/json");
 
-include 'db_connect.php'; // Your database connection file
+include 'db_connect.php';
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -32,8 +32,7 @@ if (empty($adminId)) {
     exit();
 }
 
-// Prepare SQL statement to fetch all details for the given admin ID
-// Ensure you select all columns you want to display in the app
+
 $sql = "SELECT adminID, adminName, adminPhone, adminGmail, adminProfile, adminStatus, schID FROM admin WHERE adminID = ?";
 $stmt = $conn->prepare($sql);
 
@@ -56,9 +55,9 @@ if ($result->num_rows > 0) {
         "phone" => $row['adminPhone'],
         "gmail" => $row['adminGmail'],
         "status" => $row['adminStatus'],
-        // Prepend base URL to profile path if it's not null/empty
+        
         "profile_url" => ($row['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $row['adminProfile'] : null),
-        "school_id" => $row['schID'] // Include school_id if needed for future logic (e.g., updating school relation)
+        "school_id" => $row['schID'] // Include school_id if needed for future logic 
     ];
     error_log("DEBUG: get_admin_details.php - Admin found: " . json_encode($admin));
     echo json_encode(["status" => "success", "message" => "Admin details retrieved successfully.", "admin" => $admin]);

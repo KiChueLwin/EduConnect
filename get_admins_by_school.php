@@ -1,13 +1,13 @@
 <?php
-// TEMPORARY: Enable full error reporting for debugging
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ini_set('log_errors', 1);
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); // Adjust this path as needed
+ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
 
 header("Content-Type: application/json");
 
-include 'db_connect.php'; // Your database connection file
+include 'db_connect.php'; 
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -21,7 +21,7 @@ if ($conn->connect_error) {
 $schoolId = $_GET['school_id'] ?? '';
 
 // Clean schoolId, removing potential quotes and whitespace
-$schoolId = trim($schoolId, "\"'\t\n\r\0\x0B"); // Ensure quotes are removed
+$schoolId = trim($schoolId, "\"'\t\n\r\0\x0B");
 
 error_log("DEBUG: get_admins_by_school.php - Received schoolId: '" . ($_GET['school_id'] ?? 'NULL') . "'");
 error_log("DEBUG: get_admins_by_school.php - Cleaned schoolId for query: '" . $schoolId . "'");
@@ -32,8 +32,7 @@ if (empty($schoolId)) {
     exit();
 }
 
-// Prepare SQL statement to fetch admins for the given school ID
-// Ensure adminStatus is queried against 'Active' (without quotes)
+
 $sql = "SELECT adminID, adminName, adminGmail, adminProfile FROM admin WHERE schID = ? AND adminStatus = 'Active'";
 $stmt = $conn->prepare($sql);
 
@@ -56,7 +55,7 @@ if ($result->num_rows > 0) {
             "id" => $row['adminID'],
             "name" => $row['adminName'],
             "gmail" => $row['adminGmail'],
-            // Prepend base URL to profile path if it's not null/empty
+            
             "profile_url" => ($row['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $row['adminProfile'] : null)
         ];
     }
