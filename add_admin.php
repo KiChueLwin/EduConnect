@@ -3,14 +3,12 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ini_set('log_errors', 1);
-// IMPORTANT: SET THIS TO YOUR ACTUAL APACHE ERROR LOG PATH
-// For XAMPP on Windows, it's typically: 'C:/xampp/apache/logs/error.log'
-// For Linux/Ubuntu, it might be: '/var/log/apache2/error.log'
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); // Adjust this path as needed
+
+ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
 
 header("Content-Type: application/json");
 
-include 'db_connect.php'; // Your database connection file
+include 'db_connect.php'; 
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -20,15 +18,14 @@ if ($conn->connect_error) {
     exit();
 }
 
-// Get POST data and trim quotes and whitespace
-// The second argument to trim() ensures double and single quotes are removed
-$adminID = trim($_POST['adminID'] ?? '', "\"'\t\n\r\0\x0B"); // MODIFIED
-$schID = trim($_POST['schID'] ?? '', "\"'\t\n\r\0\x0B");     // MODIFIED (already was, but confirmed for consistency)
-$adminName = trim($_POST['adminName'] ?? '', "\"'\t\n\r\0\x0B"); // MODIFIED
-$adminPhone = trim($_POST['adminPhone'] ?? '', "\"'\t\n\r\0\x0B"); // MODIFIED
-$adminGmail = trim($_POST['adminGmail'] ?? '', "\"'\t\n\r\0\x0B"); // MODIFIED
-$adminPassword = trim($_POST['adminPassword'] ?? '', "\"'\t\n\r\0\x0B"); // MODIFIED
-$adminStatus = trim($_POST['adminStatus'] ?? 'Active', "\"'\t\n\r\0\x0B"); // MODIFIED
+
+$adminID = trim($_POST['adminID'] ?? '', "\"'\t\n\r\0\x0B"); 
+$schID = trim($_POST['schID'] ?? '', "\"'\t\n\r\0\x0B");     
+$adminName = trim($_POST['adminName'] ?? '', "\"'\t\n\r\0\x0B"); 
+$adminPhone = trim($_POST['adminPhone'] ?? '', "\"'\t\n\r\0\x0B"); 
+$adminGmail = trim($_POST['adminGmail'] ?? '', "\"'\t\n\r\0\x0B"); 
+$adminPassword = trim($_POST['adminPassword'] ?? '', "\"'\t\n\r\0\x0B"); 
+$adminStatus = trim($_POST['adminStatus'] ?? 'Active', "\"'\t\n\r\0\x0B"); 
 
 // Log received and cleaned IDs for debugging
 error_log("DEBUG: add_admin.php - Received adminID: '" . ($_POST['adminID'] ?? 'NULL') . "'");
@@ -48,8 +45,8 @@ $adminProfilePath = null;
 if (isset($_FILES['adminProfile']) && $_FILES['adminProfile']['error'] == UPLOAD_ERR_OK) {
     $target_dir = "uploads/admin_profiles/";
     if (!is_dir($target_dir)) {
-        // Ensure directory is created with appropriate permissions (0755 for typical web servers)
-        if (!mkdir($target_dir, 0755, true)) { // Changed to 0755
+        
+        if (!mkdir($target_dir, 0755, true)) { 
             error_log("Failed to create upload directory: " . $target_dir);
             echo json_encode(["status" => "error", "message" => "Failed to create upload directory."]);
             $conn->close();
@@ -85,13 +82,10 @@ if (isset($_FILES['adminProfile']) && $_FILES['adminProfile']['error'] == UPLOAD
         exit();
     }
 }
-// If no profile image is provided, $adminProfilePath remains null.
-// The SQL INSERT statement should handle NULL for adminProfile if the column is nullable.
 
-// Hash the password for security (recommended)
 $hashedPassword = password_hash($adminPassword, PASSWORD_DEFAULT);
 
-// --- Check if adminID already exists ---
+
 $check_adminID_sql = "SELECT adminID FROM admin WHERE adminID = ?";
 $stmt_check_admin = $conn->prepare($check_adminID_sql);
 if ($stmt_check_admin === false) {
@@ -140,8 +134,7 @@ if ($result_check_school->num_rows == 0) {
 $stmt_check_school->close();
 
 
-// Prepare SQL statement for admin insertion
-// Ensure adminProfile column in your DB is nullable (e.g., VARCHAR(255) NULL)
+
 $sql = "INSERT INTO admin (adminID, adminName, adminPhone, adminGmail, adminPassword, adminProfile, adminStatus, schID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 $stmt = $conn->prepare($sql);
 
@@ -153,14 +146,14 @@ if ($stmt === false) {
 }
 
 // Bind parameters
-// 'ssssssss' for (adminID, adminName, adminPhone, adminGmail, hashedPassword, adminProfilePath, adminStatus, schID)
+
 $stmt->bind_param("ssssssss", $adminID, $adminName, $adminPhone, $adminGmail, $hashedPassword, $adminProfilePath, $adminStatus, $schID);
 
 // Execute statement
 if ($stmt->execute()) {
     echo json_encode(["status" => "success", "message" => "Admin added successfully!"]);
 } else {
-    // Check for duplicate entry error specifically (if adminID or other unique key causes it)
+    // Check for duplicate entry error specifically 
     if ($stmt->errno == 1062) { // MySQL error code for duplicate entry
         error_log("Failed to add admin: Duplicate entry for Admin ID '" . $adminID . "'.");
         echo json_encode(["status" => "error", "message" => "Failed to add admin: Duplicate Admin ID. Please use a unique ID."]);

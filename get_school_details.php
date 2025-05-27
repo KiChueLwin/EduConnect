@@ -1,10 +1,9 @@
 <?php
-header("Content-Type: application/json"); // Ensure JSON header is sent
-ini_set('display_errors', 1);             // Display errors for debugging
-error_reporting(E_ALL);                   // Report all errors
+header("Content-Type: application/json"); 
+ini_set('display_errors', 1);             
+error_reporting(E_ALL);                
 
-// Include your database connection details
-// This file should define: $servername, $username, $password, $dbname
+
 include 'db_connect.php';
 
 // Create database connection
@@ -12,13 +11,13 @@ $conn = new mysqli($servername, $username, $password, $dbname);
 
 // Check connection
 if ($conn->connect_error) {
-    // Return specific error for database connection failure
+    // Return error for database connection failure
     echo json_encode(["status" => "error", "message" => "Database connection failed: " . $conn->connect_error]);
     exit();
 }
 
 // --- Receive School ID ---
-// Get 'school_id' from the GET request. Use null coalescing operator (??) for safety.
+
 $schoolId = $_GET['school_id'] ?? '';
 
 // Validate if schoolId is provided
@@ -28,9 +27,9 @@ if (empty($schoolId)) {
     exit();
 }
 
-// --- Build SQL Query ---
-// SELECT query is updated to include 'schColor'
-// The table name is set to 'school' (singular) as per your confirmation
+
+
+
 $sql = "SELECT schID, schName, schStatus, schCreateDate, schColor, schLogo FROM school WHERE schID = ?";
 
 // Prepare the SQL statement to prevent SQL injection
@@ -64,9 +63,7 @@ $schoolDetails = null; // Initialize to null
 if ($result->num_rows > 0) {
     $row = $result->fetch_assoc(); // Fetch the row as an associative array
 
-    // !!! IMPORTANT: Adjust this base URL if your image hosting location changes !!!
-    // This is the base URL for your school logos. It should point to the directory
-    // where your 'schLogo' column stores relative paths.
+    
     // For emulator accessing localhost:
     $base_logo_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
     $logo_full_url = null;
@@ -77,7 +74,7 @@ if ($result->num_rows > 0) {
     }
 
     // Prepare the school details array to match the Kotlin SchoolDetail data class.
-    // 'theme_color' is now included, mapped from 'schColor' from the database.
+    
     $schoolDetail = [
         "id" => $row['schID'],
         "name" => $row['schName'],
@@ -98,8 +95,8 @@ if ($result->num_rows > 0) {
     echo json_encode(["status" => "error", "message" => "School not found."]);
 }
 
-// --- Close Connections ---
-$stmt->close(); // Close the prepared statement
-$conn->close(); // Close the database connection
+//
+$stmt->close(); 
+$conn->close(); 
 
 ?>
