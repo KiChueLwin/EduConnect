@@ -1,7 +1,7 @@
-// In file: app/src/main/java/com/example/communicationbook/UpdateSchoolActivity.kt
 package com.example.communicationbook
 
 import android.app.Activity
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -10,13 +10,14 @@ import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Base64
 import android.util.Log
+import android.view.View // Import View for ProgressBar visibility
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.RadioGroup
-import android.widget.TextView // Added for header title
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,13 +25,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.communicationbook.network.ApiService
-import com.example.communicationbook.network.SchoolDetail
-import com.example.communicationbook.network.SchoolUpdateRequest
+import com.example.communicationbook.network.SchoolDetail // Ensure this exists in your network package
+import com.example.communicationbook.network.SchoolUpdateRequest // Ensure this exists in your network package
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class UpdateSchoolActivity : AppCompatActivity() {
 
@@ -38,7 +42,9 @@ class UpdateSchoolActivity : AppCompatActivity() {
     private lateinit var schoolId: String // The ID of the school being updated
 
     // UI elements - UPDATED IDs TO MATCH XML
-    private lateinit var updateSchoolTitle: TextView // For the header title
+    private lateinit var updateSchoolTitle: TextView
+    private lateinit var iconBackUpdateSchool: ImageView
+    private lateinit var iconHomeUpdateSchool: ImageView
     private lateinit var txtSchoolId: EditText
     private lateinit var txtSchoolName: EditText
     private lateinit var radioGroupStatus: RadioGroup
@@ -47,13 +53,14 @@ class UpdateSchoolActivity : AppCompatActivity() {
     private lateinit var txtDate: EditText
     private lateinit var txtThemeColor: EditText
     private lateinit var imageViewSchoolLogo: ImageView
-    private lateinit var btnPickLogo: Button // Renamed for consistency
-    private lateinit var btnBack: Button // New button
-    private lateinit var btnUpdateSchool: Button // Renamed for consistency
-    private lateinit var progressBarUpdateSchool: ProgressBar // Renamed for consistency
+    private lateinit var btnPickLogo: Button
+    private lateinit var btnBack: Button
+    private lateinit var btnUpdateSchool: Button
+    private lateinit var progressBarUpdateSchool: ProgressBar
 
     private var selectedImageBitmap: Bitmap? = null
-    private var isNewImageSelected: Boolean = false // Flag to track if a new image was selected
+    private var isNewImageSelected: Boolean = false
+    private var currentSchoolLogoUrl: String? = null
 
     // ActivityResultLauncher for image selection
     private val pickImageLauncher: ActivityResultLauncher<Intent> =
@@ -80,8 +87,10 @@ class UpdateSchoolActivity : AppCompatActivity() {
 
         apiService = ApiService.create()
 
-        // Initialize UI elements - UPDATED IDs
+        // Initialize UI elements
         updateSchoolTitle = findViewById(R.id.updateSchoolTitle)
+        iconBackUpdateSchool = findViewById(R.id.iconBackUpdateSchool)
+        iconHomeUpdateSchool = findViewById(R.id.iconHomeUpdateSchool)
         txtSchoolId = findViewById(R.id.txtSchoolId)
         txtSchoolName = findViewById(R.id.txtSchoolName)
         radioGroupStatus = findViewById(R.id.radioGroupStatus)
@@ -90,10 +99,10 @@ class UpdateSchoolActivity : AppCompatActivity() {
         txtDate = findViewById(R.id.txtDate)
         txtThemeColor = findViewById(R.id.txtThemeColor)
         imageViewSchoolLogo = findViewById(R.id.imageViewSchoolLogo)
-        btnPickLogo = findViewById(R.id.btnPickLogo) // Renamed
-        btnBack = findViewById(R.id.btnBack) // New button
-        btnUpdateSchool = findViewById(R.id.btnUpdateSchool) // Renamed
-        progressBarUpdateSchool = findViewById(R.id.progressBarUpdateSchool) // Renamed
+        btnPickLogo = findViewById(R.id.btnPickLogo)
+        btnBack = findViewById(R.id.btnBack)
+        btnUpdateSchool = findViewById(R.id.btnUpdateSchool)
+        progressBarUpdateSchool = findViewById(R.id.progressBarUpdateSchool)
 
         // Get school ID from the intent
         schoolId = intent.getStringExtra("school_id") ?: run {
@@ -106,27 +115,53 @@ class UpdateSchoolActivity : AppCompatActivity() {
         txtSchoolId.setText(schoolId)
         txtSchoolId.isEnabled = false
 
-        // Load existing school data
+        setupListeners()
         loadSchoolDetails(schoolId)
+    }
 
-        // Button Listeners
-        btnPickLogo.setOnClickListener { // Renamed
+    private fun setupListeners() {
+        // Handle back button click in header
+        iconBackUpdateSchool.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+
+        // Handle home icon click in header to navigate to SchoolListActivity
+        iconHomeUpdateSchool.setOnClickListener {
+            navigateToSchoolList()
+        }
+
+        // Handle the "Back" button at the bottom of the form
+        btnBack.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+
+        btnPickLogo.setOnClickListener {
             openImageChooser()
         }
 
-        btnBack.setOnClickListener {
-            onBackPressedDispatcher.onBackPressed() // Go back to previous activity
+        txtDate.setOnClickListener {
+            showDatePickerDialog()
         }
 
-        btnUpdateSchool.setOnClickListener { // Renamed
+        btnUpdateSchool.setOnClickListener {
             updateSchool()
         }
     }
 
+    private fun navigateToSchoolList() {
+        // Create an Intent to go to SchoolListActivity
+        val intent = Intent(this, SchoolListActivity::class.java)
+
+        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        startActivity(intent)
+        finish()
+    }
+
     private fun loadSchoolDetails(id: String) {
-        progressBarUpdateSchool.visibility = ProgressBar.VISIBLE // Renamed
+        progressBarUpdateSchool.visibility = View.VISIBLE
         lifecycleScope.launch {
             try {
+
                 val response = withContext(Dispatchers.IO) {
                     apiService.getSchoolDetails(id)
                 }
@@ -137,7 +172,7 @@ class UpdateSchoolActivity : AppCompatActivity() {
                         populateUI(schoolDetailsResponse.school)
                     } else {
                         Toast.makeText(this@UpdateSchoolActivity, schoolDetailsResponse?.message ?: "School not found.", Toast.LENGTH_LONG).show()
-                        finish() // Close activity if school not found
+                        finish()
                     }
                 } else {
                     val errorBody = response.errorBody()?.string()
@@ -150,7 +185,7 @@ class UpdateSchoolActivity : AppCompatActivity() {
                 Toast.makeText(this@UpdateSchoolActivity, "Network error: ${e.message}", Toast.LENGTH_LONG).show()
                 finish()
             } finally {
-                progressBarUpdateSchool.visibility = ProgressBar.GONE // Renamed
+                progressBarUpdateSchool.visibility = View.GONE
             }
         }
     }
@@ -165,13 +200,16 @@ class UpdateSchoolActivity : AppCompatActivity() {
         txtDate.setText(school.createDate)
         txtThemeColor.setText(school.themeColor)
 
+
+        currentSchoolLogoUrl = school.logoUrl
+
         // Load image using Glide
         school.logoUrl?.let { url ->
             if (url.isNotEmpty()) {
                 Glide.with(this)
                     .load(url)
-                    .placeholder(R.drawable.ic_image_placeholder) // Add a placeholder drawable
-                    .error(R.drawable.ic_image_error) // Add an error drawable
+                    .placeholder(R.drawable.ic_image_placeholder)
+                    .error(R.drawable.ic_image_error)
                     .into(imageViewSchoolLogo)
             }
         }
@@ -180,6 +218,21 @@ class UpdateSchoolActivity : AppCompatActivity() {
     private fun openImageChooser() {
         val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
         pickImageLauncher.launch(intent)
+    }
+
+    private fun showDatePickerDialog() {
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+        DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+            val selectedDate = Calendar.getInstance().apply {
+                set(selectedYear, selectedMonth, selectedDay)
+            }
+            val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            txtDate.setText(dateFormat.format(selectedDate.time))
+        }, year, month, day).show()
     }
 
     private fun updateSchool() {
@@ -193,7 +246,13 @@ class UpdateSchoolActivity : AppCompatActivity() {
             return
         }
 
-        progressBarUpdateSchool.visibility = ProgressBar.VISIBLE // Renamed
+        progressBarUpdateSchool.visibility = View.VISIBLE
+        btnUpdateSchool.isEnabled = false // Disable buttons during update
+        btnBack.isEnabled = false
+        btnPickLogo.isEnabled = false
+        iconBackUpdateSchool.isEnabled = false
+        iconHomeUpdateSchool.isEnabled = false
+
 
         lifecycleScope.launch {
             try {
@@ -201,8 +260,7 @@ class UpdateSchoolActivity : AppCompatActivity() {
                 val logoBase64: String? = if (isNewImageSelected && selectedImageBitmap != null) {
                     bitmapToBase64(selectedImageBitmap!!)
                 } else {
-                    // If no new image selected, send null to PHP to indicate no change.
-                    // The PHP script is designed to handle null/empty for logo by not updating it.
+                    // If no new image selected, send null. PHP will handle keeping the old one.
                     null
                 }
 
@@ -212,39 +270,48 @@ class UpdateSchoolActivity : AppCompatActivity() {
                     schoolStatus = status,
                     date = createDate,
                     themeColor = themeColor,
-                    schoolLogoBase64 = logoBase64
+                    schoolLogoBase64 = logoBase64 // This will be null if no new image selected
                 )
 
                 val response = withContext(Dispatchers.IO) {
-                    apiService.updateSchoolDetails(request)
+                    apiService.updateSchoolDetails(request) // Call the correct API service method
                 }
 
-                if (response.isSuccessful) {
-                    val apiResponse = response.body()
-                    if (apiResponse?.status == "success") {
-                        Toast.makeText(this@UpdateSchoolActivity, apiResponse.message, Toast.LENGTH_LONG).show()
-                        setResult(Activity.RESULT_OK) // Indicate success to previous activity
-                        finish()
+                withContext(Dispatchers.Main) { // Switch back to Main thread for UI updates
+                    if (response.isSuccessful) {
+                        val apiResponse = response.body()
+                        if (apiResponse?.status == "success") {
+                            Toast.makeText(this@UpdateSchoolActivity, apiResponse.message, Toast.LENGTH_LONG).show()
+                            // Navigate back to SchoolListActivity after successful update
+                            navigateToSchoolList()
+                        } else {
+                            Toast.makeText(this@UpdateSchoolActivity, apiResponse?.message ?: "Update failed.", Toast.LENGTH_LONG).show()
+                        }
                     } else {
-                        Toast.makeText(this@UpdateSchoolActivity, apiResponse?.message ?: "Update failed.", Toast.LENGTH_LONG).show()
+                        val errorBody = response.errorBody()?.string()
+                        Log.e("UpdateSchoolActivity", "HTTP Error: ${response.code()} - $errorBody")
+                        Toast.makeText(this@UpdateSchoolActivity, "Error updating school: ${response.code()}", Toast.LENGTH_LONG).show()
                     }
-                } else {
-                    val errorBody = response.errorBody()?.string()
-                    Log.e("UpdateSchoolActivity", "HTTP Error: ${response.code()} - $errorBody")
-                    Toast.makeText(this@UpdateSchoolActivity, "Error updating school: ${response.code()}", Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 Log.e("UpdateSchoolActivity", "Network/API Error updating school: ${e.message}", e)
                 Toast.makeText(this@UpdateSchoolActivity, "Network error: ${e.message}", Toast.LENGTH_LONG).show()
             } finally {
-                progressBarUpdateSchool.visibility = ProgressBar.GONE // Renamed
+                withContext(Dispatchers.Main) { // Ensure UI re-enabling happens on Main thread
+                    progressBarUpdateSchool.visibility = View.GONE
+                    btnUpdateSchool.isEnabled = true
+                    btnBack.isEnabled = true
+                    btnPickLogo.isEnabled = true
+                    iconBackUpdateSchool.isEnabled = true
+                    iconHomeUpdateSchool.isEnabled = true
+                }
             }
         }
     }
 
     private fun bitmapToBase64(bitmap: Bitmap): String {
         val byteArrayOutputStream = ByteArrayOutputStream()
-        // Compress with PNG by default for transparency, or JPEG for smaller size (no transparency)
+
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
         val byteArray = byteArrayOutputStream.toByteArray()
         return Base64.encodeToString(byteArray, Base64.DEFAULT)

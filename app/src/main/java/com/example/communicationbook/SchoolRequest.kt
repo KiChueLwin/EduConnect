@@ -1,4 +1,4 @@
-// In a new file: app/src/main/java/com/example/communicationbook/data/SchoolRequest.kt
+
 package com.example.communicationbook.data
 
 import com.google.gson.annotations.SerializedName

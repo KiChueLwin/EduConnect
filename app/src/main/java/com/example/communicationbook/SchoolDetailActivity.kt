@@ -1,10 +1,9 @@
-// SchoolDetailActivity.kt
-// This file should be in your main package, e.g., com.example.communicationbook
+
 
 package com.example.communicationbook
 
 import android.app.Activity
-import android.content.Intent // Import for Intent
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -22,7 +21,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher // Import for ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts // Import for ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts
 
 class SchoolDetailActivity : AppCompatActivity() {
 
@@ -35,7 +34,7 @@ class SchoolDetailActivity : AppCompatActivity() {
     // Declare the ActivityResultLauncher for UpdateSchoolActivity
     private val updateSchoolLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            // This block executes when UpdateSchoolActivity finishes with RESULT_OK
+
             // It means school details might have been updated, so refresh the display
             currentSchoolId?.let {
                 fetchSchoolDetails(it) // Re-fetch details to update UI
@@ -62,8 +61,12 @@ class SchoolDetailActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        binding.iconBackSchoolDetail.setOnClickListener {
+        binding.iconHomeSchoolDetail.setOnClickListener {
             onBackPressedDispatcher.onBackPressed()
+        }
+
+        binding.iconBackSchoolDetail.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed() // Go back
         }
 
         binding.btnDeleteSchool.setOnClickListener {
@@ -80,24 +83,28 @@ class SchoolDetailActivity : AppCompatActivity() {
             }
         }
 
-        // --- MODIFIED SECTION ---
+
         binding.cardAdmin.setOnClickListener {
-            // Navigate to AdminListActivity, passing the school ID
+            // passing the school ID
             currentSchoolId?.let { id ->
                 val intent = Intent(this, AdminListActivity::class.java)
-                intent.putExtra("SCHOOL_ID", id) // Key should match what AdminListActivity expects
+                intent.putExtra("SCHOOL_ID", id)
                 startActivity(intent)
             } ?: run {
                 Toast.makeText(this, "School ID not available to view admins.", Toast.LENGTH_SHORT).show()
             }
         }
-        // --- END MODIFIED SECTION ---
+
 
         binding.cardFranchise.setOnClickListener {
             Toast.makeText(this, "Franchise details for ${currentSchoolId} coming soon!", Toast.LENGTH_SHORT).show()
             // TODO: Navigate to Franchise list/details page for this school
         }
     }
+
+
+
+
 
     private fun fetchSchoolDetails(schoolId: String) {
         lifecycleScope.launch {
@@ -182,7 +189,7 @@ class SchoolDetailActivity : AppCompatActivity() {
 
     private fun showDeleteConfirmationDialog() {
         AlertDialog.Builder(this)
-            .setTitle("Confirm Deactivation") // Changed title for clarity
+            .setTitle("Confirm Deactivation")
             .setMessage("Are you sure you want to deactivate this school? Its status will be changed to 'Inactive'.")
             .setPositiveButton("Deactivate") { dialog, _ ->
                 currentSchoolId?.let {
@@ -199,7 +206,7 @@ class SchoolDetailActivity : AppCompatActivity() {
     private fun updateSchoolStatus(schoolId: String, newStatus: String) {
         lifecycleScope.launch {
             binding.progressBarSchoolDetail.visibility = View.VISIBLE
-            binding.btnDeleteSchool.isEnabled = false // Disable delete button during operation
+            binding.btnDeleteSchool.isEnabled = false
 
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -211,7 +218,7 @@ class SchoolDetailActivity : AppCompatActivity() {
                         val apiResponse = response.body()
                         if (apiResponse != null && apiResponse.status == "success") {
                             Toast.makeText(this@SchoolDetailActivity, "School status updated to '$newStatus'.", Toast.LENGTH_SHORT).show()
-                            fetchSchoolDetails(schoolId) // Re-fetch details to update UI with new status
+                            fetchSchoolDetails(schoolId)
                         } else {
                             val errorMessage = apiResponse?.message ?: "Unknown error"
                             Toast.makeText(this@SchoolDetailActivity, "Failed to update status: $errorMessage", Toast.LENGTH_LONG).show()
@@ -236,7 +243,7 @@ class SchoolDetailActivity : AppCompatActivity() {
             } finally {
                 withContext(Dispatchers.Main) {
                     binding.progressBarSchoolDetail.visibility = View.GONE
-                    binding.btnDeleteSchool.isEnabled = true // Re-enable delete button
+                    binding.btnDeleteSchool.isEnabled = true
                 }
             }
         }

@@ -1,4 +1,4 @@
-// In file: app/src/main/java/com/example/communicationbook/AddAdminActivity.kt
+
 package com.example.communicationbook
 
 import android.app.Activity
@@ -75,7 +75,7 @@ class AddAdminActivity : AppCompatActivity() {
     private fun uriToFile(uri: Uri): File? {
         val contentResolver = applicationContext.contentResolver
         val fileName = "${System.currentTimeMillis()}_profile"
-        val file = File(cacheDir, fileName) // Use cache directory for temporary file
+        val file = File(cacheDir, fileName)
 
         try {
             contentResolver.openInputStream(uri)?.use { inputStream ->
@@ -93,7 +93,7 @@ class AddAdminActivity : AppCompatActivity() {
 
     private fun addAdmin() {
         // Retrieve values from EditText fields
-        val adminId = binding.etAdminId.text.toString().trim() // Get Admin ID
+        val adminId = binding.etAdminId.text.toString().trim()
         val adminName = binding.etAdminName.text.toString().trim()
         val adminGmail = binding.etAdminGmail.text.toString().trim()
         val adminPhone = binding.etAdminPhone.text.toString().trim()
@@ -119,13 +119,13 @@ class AddAdminActivity : AppCompatActivity() {
 
                 val response = withContext(Dispatchers.IO) {
                     apiService.addAdmin(
-                        adminId, // Pass adminId here
+                        adminId,
                         schoolId!!,
                         adminName,
                         adminPhone,
                         adminGmail,
                         adminPassword,
-                        "Active", // Default status to Active
+                        "Active",
                         profileImagePart
                     )
                 }

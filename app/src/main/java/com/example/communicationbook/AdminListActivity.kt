@@ -8,7 +8,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts // Import for ActivityResultContracts
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,13 +27,14 @@ class AdminListActivity : AppCompatActivity() {
     private lateinit var rvAdminList: RecyclerView
     private lateinit var fabAddAdmin: FloatingActionButton
     private lateinit var ivHome: ImageView
+    private lateinit var ivBackAdminList: ImageView // New: Back icon reference
     private lateinit var tvNoAdmins: TextView
     private var schoolId: String? = null
 
     // Launcher for AddAdminActivity
     private val addAdminLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            // Admin was successfully added, refresh the list
+
             schoolId?.let { fetchAdmins(it) }
             Toast.makeText(this, "Admin added successfully!", Toast.LENGTH_SHORT).show()
         }
@@ -46,6 +47,7 @@ class AdminListActivity : AppCompatActivity() {
         rvAdminList = findViewById(R.id.rv_admin_list)
         fabAddAdmin = findViewById(R.id.fab_add_admin)
         ivHome = findViewById(R.id.iv_home)
+        ivBackAdminList = findViewById(R.id.iv_back_admin_list) // Initialize the new back icon
         tvNoAdmins = findViewById(R.id.tv_no_admins)
 
         rvAdminList.layoutManager = LinearLayoutManager(this)
@@ -59,6 +61,11 @@ class AdminListActivity : AppCompatActivity() {
         }
 
         fetchAdmins(schoolId!!)
+
+        // Set up click listener for the new back icon
+        ivBackAdminList.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
 
         fabAddAdmin.setOnClickListener {
             if (schoolId.isNullOrEmpty()) {
@@ -74,7 +81,8 @@ class AdminListActivity : AppCompatActivity() {
 
         ivHome.setOnClickListener {
             val intent = Intent(this, SchoolListActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             startActivity(intent)
             finish()
         }
@@ -125,7 +133,7 @@ class AdminListActivity : AppCompatActivity() {
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Log.e("AdminListActivity", "Error fetching admins (General): ${e.message}", e)
+                    Log.e("AdminListActivity", "An unexpected error occurred: ${e.message}", e)
                     Toast.makeText(this@AdminListActivity, "An unexpected error occurred: ${e.message}", Toast.LENGTH_LONG).show()
                     rvAdminList.visibility = View.GONE
                     tvNoAdmins.visibility = View.GONE

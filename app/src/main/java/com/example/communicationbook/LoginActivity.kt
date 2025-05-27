@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.communicationbook.databinding.ActivityLoginBinding // Ensure this import is correct
+import com.example.communicationbook.databinding.ActivityLoginBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -17,12 +17,12 @@ import java.io.IOException
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-    // IMPORTANT: Use your exact API URL, including the port if specified
+
     private val API_URL = "http://10.0.2.2:8080/CommunicationBookAPI/madmin_login.php"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Initialize ViewBinding (ensure you have ViewBinding enabled in build.gradle)
+        // Initialize ViewBinding
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -83,15 +83,14 @@ class LoginActivity : AppCompatActivity() {
                         }
                     } else {
                         Toast.makeText(this@LoginActivity, "Server returned an error: ${response.code} - ${response.message}", Toast.LENGTH_LONG).show()
-                        // Optional: Log the full response body for debugging server errors
-                        // Log.e("LoginActivity", "Error Body: $responseBody")
+
                     }
                 }
             } catch (e: IOException) {
                 // Handle network connectivity issues
                 launch(Dispatchers.Main) {
                     Toast.makeText(this@LoginActivity, "Network error: Cannot connect to server. Check URL and server status.", Toast.LENGTH_LONG).show()
-                    e.printStackTrace() // Print stack trace for debugging
+                    e.printStackTrace()
                 }
             }
         }

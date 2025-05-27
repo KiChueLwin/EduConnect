@@ -1,7 +1,7 @@
 // In file: app/src/main/java/com/example/communicationbook/network/ApiService.kt
 package com.example.communicationbook.network
 
-import com.example.communicationbook.data.SchoolRequest // Keep this if you have a separate data.SchoolRequest
+import com.example.communicationbook.data.SchoolRequest
 import com.google.gson.annotations.SerializedName
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -60,10 +60,10 @@ interface ApiService {
     ): Response<ApiResponse>
 
     @FormUrlEncoded
-    @POST("update_admin_status.php") // <--- NEW API ENDPOINT
+    @POST("update_admin_status.php")
     suspend fun updateAdminStatus(
         @Field("admin_id") adminId: String,
-        @Field("status") status: String // "Active" or "Inactive"
+        @Field("status") status: String
     ): Response<ApiResponse>
 
     @GET("get_admin_details.php")
@@ -77,6 +77,18 @@ interface ApiService {
 
     @GET("get_main_admin_details.php")
     suspend fun getMainAdminDetails(@Query("madminID") madminID: String): Response<MainAdminDetailsResponse>
+
+    @POST("update_main_admin.php")
+    suspend fun updateMainAdmin(@Body request: MainAdminUpdateRequest): Response<ApiResponse>
+
+    @POST("change_main_admin_password.php")
+    suspend fun changeMainAdminPassword(@Body request: MainAdminPasswordChangeRequest): Response<ApiResponse>
+
+    @GET("get_admins_by_school.php")
+    suspend fun getAdminsBySchool(
+        @Query("schID") schID: String,
+        @Query("search_query") searchQuery: String? = null
+    ): Response<AdminListResponse>
 
     companion object {
         private const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
@@ -100,7 +112,7 @@ interface ApiService {
     }
 }
 
-// Data Classes (all defined within ApiService.kt now)
+
 
 data class ApiResponse(
     @SerializedName("status") val status: String,
@@ -141,7 +153,7 @@ data class AdminListResponse(
     @SerializedName("admins") val admins: List<Admin>
 )
 
-// UPDATED ADMIN DATA CLASS - NOW INCLUDES PHONE, STATUS, AND SCHOOL_ID
+
 data class Admin(
     @SerializedName("id") val id: String,
     @SerializedName("name") val name: String,
@@ -188,11 +200,23 @@ data class MainAdmin(
     val madminID: String,
     val madminName: String,
     val madminGmail: String,
-    val madminPassword: String // Be cautious with plain text, only for internal use if not hashed
+    val madminPassword: String
 )
 
 data class MainAdminDetailsResponse(
     val status: String,
     val message: String,
     val mainAdmin: MainAdmin?
+)
+
+data class MainAdminUpdateRequest(
+    val madminID: String,
+    val madminName: String,
+    val madminGmail: String
+)
+
+data class MainAdminPasswordChangeRequest(
+    val madminID: String,
+    val currentPassword: String,
+    val newPassword: String
 )

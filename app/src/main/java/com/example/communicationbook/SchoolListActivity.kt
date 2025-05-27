@@ -42,10 +42,9 @@ class SchoolListActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        // --- CORRECTION HERE ---
-        // The SchoolAdapter now handles clicks internally, so no lambda is needed in the constructor.
-        schoolAdapter = SchoolAdapter(schoolsList) // Remove the { school -> ... } lambda
-        // -----------------------
+
+        schoolAdapter = SchoolAdapter(schoolsList)
+
 
         binding.recyclerViewSchools.apply {
             layoutManager = LinearLayoutManager(this@SchoolListActivity)
@@ -75,7 +74,7 @@ class SchoolListActivity : AppCompatActivity() {
         binding.iconProfileSchoolList.setOnClickListener {
             val intent = Intent(this, MainAdminDetailsActivity::class.java)
             // TODO: Pass the main admin ID to the MainAdminDetailsActivity
-            // Based on your database, the main admin ID is 'MA0001'
+
             intent.putExtra("MAIN_ADMIN_ID", "MA0001") // Pass the fixed ID
             startActivity(intent)
         }

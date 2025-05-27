@@ -64,11 +64,15 @@ class AddSchoolActivity : AppCompatActivity() {
             showDatePickerDialog()
         }
 
-        // Set up click listener for the new floating action button
-        binding.iconListAddSchool.setOnClickListener {
+        binding.iconBackAddSchool.setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
+
+
+        binding.iconHomeAddSchool.setOnClickListener {
             val intent = Intent(this, SchoolListActivity::class.java)
             startActivity(intent)
-            // No finish() here, as user might want to return to Add School after viewing list
+
         }
 
         binding.progressBarAddSchool.visibility = View.GONE

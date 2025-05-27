@@ -22,9 +22,7 @@ class SchoolAdapter(private val schools: MutableList<School>) :
         val tvSchoolName: TextView = itemView.findViewById(R.id.tvSchoolName)
         val tvSchoolId: TextView = itemView.findViewById(R.id.tvSchoolId)
         val imageViewSchoolLogo: ImageView = itemView.findViewById(R.id.imageViewSchoolLogo)
-        // No need for cardView if you're not interacting with it directly here,
-        // as the click listener is on the entire itemView.
-        // If your item_school.xml roots with a CardView, you still don't need its ID here unless you want to change its properties on click.
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SchoolViewHolder {
@@ -57,7 +55,7 @@ class SchoolAdapter(private val schools: MutableList<School>) :
 
             context.startActivity(intent)
         }
-        // ------------------------------
+
     }
 
     override fun getItemCount(): Int = schools.size

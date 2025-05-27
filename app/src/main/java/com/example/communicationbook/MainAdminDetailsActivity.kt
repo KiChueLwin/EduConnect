@@ -18,7 +18,7 @@ import java.io.IOException
 class MainAdminDetailsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainAdminDetailsBinding
-    private val apiService = ApiService.create() // Assuming ApiService is already configured
+    private val apiService = ApiService.create()
     private var mainAdminId: String = "MA0001" // Default or retrieved Main Admin ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,16 +40,17 @@ class MainAdminDetailsActivity : AppCompatActivity() {
         }
 
         binding.btnUpdateMainAdmin.setOnClickListener {
-            // TODO: Implement navigation to Update Main Admin page
-            Toast.makeText(this, "Update Main Admin Clicked", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, UpdateMainAdminActivity::class.java)
+            intent.putExtra("MAIN_ADMIN_ID", mainAdminId) // Pass the ID
+            startActivity(intent)
         }
 
         binding.btnChangeMainAdminPassword.setOnClickListener {
             // TODO: Implement navigation to Change Main Admin Password page
-            //val intent = Intent(this, ChangeMainAdminPasswordActivity::class.java)
-            //intent.putExtra("MAIN_ADMIN_ID", mainAdminId) // Pass the ID
-            //startActivity(intent)
-            Toast.makeText(this, "Change Password Main Admin Clicked", Toast.LENGTH_SHORT).show()
+            val intent = Intent(this, ChangeMainAdminPasswordActivity::class.java)
+            intent.putExtra("MAIN_ADMIN_ID", mainAdminId) // Pass the ID
+            startActivity(intent)
+
         }
     }
 
@@ -111,6 +112,6 @@ class MainAdminDetailsActivity : AppCompatActivity() {
         binding.tvMainAdminId.text = "ID: ${mainAdmin.madminID}"
         binding.tvMainAdminName.text = "Name: ${mainAdmin.madminName}"
         binding.tvMainAdminGmail.text = "Gmail: ${mainAdmin.madminGmail}"
-        // Note: We are not displaying the password directly for security reasons.
+
     }
 }

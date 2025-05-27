@@ -51,13 +51,13 @@ class ChangeAdminPasswordActivity : AppCompatActivity() {
         val newPassword = binding.txtNewPassword.text.toString().trim()
         val confirmPassword = binding.txtConfirmPassword.text.toString().trim()
 
-        // --- Input Validation ---
+
         if (currentPassword.isEmpty() || newPassword.isEmpty() || confirmPassword.isEmpty()) {
             Toast.makeText(this, "Please fill all password fields.", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // It's good practice to have some minimum password length for new passwords
+
         if (newPassword.length < 6) { // Example: Minimum 6 characters
             Toast.makeText(this, "New password must be at least 6 characters long.", Toast.LENGTH_SHORT).show()
             return
@@ -87,9 +87,8 @@ class ChangeAdminPasswordActivity : AppCompatActivity() {
                 Log.d("ChangePassActivity", "Attempting to change password for Admin ID: ${adminId!!}")
                 Log.d("ChangePassActivity", "Current Password (trimmed from input): '$currentPassword'")
                 Log.d("ChangePassActivity", "Length of current password input: ${currentPassword.length}") // ADDED
-                // Do NOT log the newPassword for security reasons in production
-                // Log.d("ChangePassActivity", "New Password (trimmed from input): '$newPassword'")
-                // --- End Debugging Logs ---
+
+
 
                 val response = withContext(Dispatchers.IO) {
                     apiService.changeAdminPassword(request)

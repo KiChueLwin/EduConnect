@@ -1,4 +1,4 @@
-// In file: app/src/main/java/com/example/communicationbook/AdminDetailsActivity.kt
+
 package com.example.communicationbook
 
 import android.app.Activity // Required for Activity.RESULT_OK
@@ -12,7 +12,7 @@ import androidx.appcompat.app.AlertDialog // Import for AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
-import com.example.communicationbook.databinding.ActivityAdminDetailsBinding // Ensure this matches your layout file
+import com.example.communicationbook.databinding.ActivityAdminDetailsBinding
 import com.example.communicationbook.network.Admin
 import com.example.communicationbook.network.ApiService
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +28,7 @@ class AdminDetailsActivity : AppCompatActivity() {
     // Launcher to handle result from UpdateAdminActivity or ChangeAdminPasswordActivity
     private val activityResultLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            // If the launched activity finished with RESULT_OK, it means an update/change was successful
-            // Refresh the admin details on this page. This is good practice even if password change
-            // doesn't directly affect the displayed details, it ensures consistency.
+
             adminId?.let { fetchAdminDetails() }
         }
     }
@@ -59,7 +57,7 @@ class AdminDetailsActivity : AppCompatActivity() {
                 val intent = Intent(this, UpdateAdminActivity::class.java).apply {
                     putExtra("ADMIN_ID", id)
                 }
-                activityResultLauncher.launch(intent) // Use the launcher to get a result back
+                activityResultLauncher.launch(intent)
             }
         }
 
@@ -75,7 +73,7 @@ class AdminDetailsActivity : AppCompatActivity() {
                 val intent = Intent(this, ChangeAdminPasswordActivity::class.java).apply {
                     putExtra("ADMIN_ID", id) // Pass the admin ID
                 }
-                activityResultLauncher.launch(intent) // Use the launcher
+                activityResultLauncher.launch(intent)
             }
         }
 
@@ -100,7 +98,7 @@ class AdminDetailsActivity : AppCompatActivity() {
                         val errorMessage = apiResponse?.message ?: "Unknown error"
                         Toast.makeText(this@AdminDetailsActivity, "API Error: $errorMessage", Toast.LENGTH_LONG).show()
                         Log.e("AdminDetailsActivity", "API Error: $errorMessage")
-                        // Consider finishing the activity if details cannot be loaded
+
                         // finish()
                     }
                 } else {
@@ -108,13 +106,13 @@ class AdminDetailsActivity : AppCompatActivity() {
                     val errorMessage = "HTTP Error: ${response.code()} - ${errorBody}"
                     Toast.makeText(this@AdminDetailsActivity, errorMessage, Toast.LENGTH_LONG).show()
                     Log.e("AdminDetailsActivity", errorMessage)
-                    // Consider finishing the activity on HTTP error
+
                     // finish()
                 }
             } catch (e: Exception) {
                 Toast.makeText(this@AdminDetailsActivity, "Error fetching admin details: ${e.message}", Toast.LENGTH_LONG).show()
                 Log.e("AdminDetailsActivity", "Error fetching admin details: ${e.message}", e)
-                // Consider finishing the activity on network error
+
                 // finish()
             } finally {
                 binding.progressBarAdminDetail.visibility = View.GONE

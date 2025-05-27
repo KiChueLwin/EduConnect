@@ -1,4 +1,4 @@
-// In file: app/src/main/java/com/example/communicationbook/UpdateAdminActivity.kt
+
 package com.example.communicationbook
 
 import android.app.Activity
@@ -20,7 +20,7 @@ import com.bumptech.glide.Glide
 import com.example.communicationbook.databinding.ActivityUpdateAdminBinding
 import com.example.communicationbook.network.Admin
 import com.example.communicationbook.network.AdminUpdateRequest
-import com.example.communicationbook.network.ApiService // Assuming ApiService is in this package
+import com.example.communicationbook.network.ApiService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -80,7 +80,7 @@ class UpdateAdminActivity : AppCompatActivity() {
         }
 
         binding.iconBackUpdateAdmin.setOnClickListener { // Use the header back icon
-            onBackPressedDispatcher.onBackPressed() // Go back to previous activity
+            onBackPressedDispatcher.onBackPressed()
         }
 
         binding.btnUpdateAdmin.setOnClickListener {
@@ -136,8 +136,8 @@ class UpdateAdminActivity : AppCompatActivity() {
             if (url.isNotEmpty()) {
                 Glide.with(this)
                     .load(url)
-                    .placeholder(R.drawable.default_profile_icon) // Add your placeholder
-                    .error(R.drawable.default_profile_icon) // Add your error image
+                    .placeholder(R.drawable.default_profile_icon)
+                    .error(R.drawable.default_profile_icon)
                     .into(binding.imageViewAdminProfile)
             } else {
                 binding.imageViewAdminProfile.setImageResource(R.drawable.default_profile_icon)
