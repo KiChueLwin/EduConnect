@@ -1,8 +1,10 @@
-// In file: app/src/main/java/com/example/communicationbook/network/ApiService.kt
 package com.example.communicationbook.network
 
 import com.example.communicationbook.data.SchoolRequest
 import com.google.gson.annotations.SerializedName
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -10,28 +12,27 @@ import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
-
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-
-import okhttp3.MultipartBody
-import okhttp3.RequestBody
 import retrofit2.http.Multipart
+import retrofit2.http.POST
 import retrofit2.http.Part
-
+import retrofit2.http.Query
 
 interface ApiService {
 
+    // --- School Management Endpoints ---
     @POST("add_school.php")
     suspend fun addSchool(@Body request: SchoolRequest): Response<ApiResponse>
 
     @GET("get_schools.php")
     suspend fun getSchools(@Query("query") searchQuery: String? = null): Response<SchoolListResponse>
 
+    // Existing method (keep if used elsewhere)
     @GET("get_school_details.php")
     suspend fun getSchoolDetails(@Query("school_id") schoolId: String): Response<SchoolDetailsResponse>
+
+    // NEW ENDPOINT: For fetching school details specifically by ID from the new PHP file
+    @GET("get_school_details_by_id.php")
+    suspend fun getSchoolDetailsById(@Query("schID") schoolId: String): Response<SchoolDetailsResponse>
 
     @FormUrlEncoded
     @POST("update_school_status.php")
@@ -43,8 +44,12 @@ interface ApiService {
     @POST("update_school_details.php")
     suspend fun updateSchoolDetails(@Body request: SchoolUpdateRequest): Response<ApiResponse>
 
+    // --- Admin (Non-Main Admin) Management Endpoints ---
     @GET("get_admins_by_school.php")
-    suspend fun getAdminsBySchool(@Query("school_id") schoolId: String): Response<AdminListResponse>
+    suspend fun getAdminsBySchool(
+        @Query("schID") schID: String, // Corrected to schID to match PHP
+        @Query("search_query") searchQuery: String? = null
+    ): Response<AdminListResponse>
 
     @Multipart
     @POST("add_admin.php")
@@ -72,9 +77,10 @@ interface ApiService {
     @POST("update_admin_details.php")
     suspend fun updateAdminDetails(@Body request: AdminUpdateRequest): Response<ApiResponse>
 
-    @POST("change_admin_password.php") // <--- NEW API ENDPOINT
+    @POST("change_admin_password.php")
     suspend fun changeAdminPassword(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
 
+    // --- Main Admin Management Endpoints ---
     @GET("get_main_admin_details.php")
     suspend fun getMainAdminDetails(@Query("madminID") madminID: String): Response<MainAdminDetailsResponse>
 
@@ -84,14 +90,18 @@ interface ApiService {
     @POST("change_main_admin_password.php")
     suspend fun changeMainAdminPassword(@Body request: MainAdminPasswordChangeRequest): Response<ApiResponse>
 
-    @GET("get_admins_by_school.php")
-    suspend fun getAdminsBySchool(
-        @Query("schID") schID: String,
-        @Query("search_query") searchQuery: String? = null
-    ): Response<AdminListResponse>
+    // --- Login Endpoints ---
+    @POST("madmin_login.php")
+    suspend fun mainAdminLogin(@Body request: LoginRequest): Response<MainAdminLoginResponse>
+
+    @POST("admin_login.php")
+    suspend fun adminLogin(@Body request: LoginRequest): Response<AdminLoginResponse>
+
+    @POST("add_franchise.php")
+    suspend fun addFranchise(@Body request: FranchiseRequest): Response<ApiResponse>
 
     companion object {
-        private const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
+        const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
 
         fun create(): ApiService {
             val logging = HttpLoggingInterceptor().apply {
@@ -112,14 +122,16 @@ interface ApiService {
     }
 }
 
+// --- Data Classes for API Responses and Requests (Defined within or accessible to network package) ---
 
-
+// Generic response for simple success/failure messages
 data class ApiResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("logo_url") val logoUrl: String? = null
 )
 
+// --- School Related Data Classes ---
 data class SchoolListResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
@@ -132,13 +144,14 @@ data class School(
     @SerializedName("logo_url") val logoUrl: String?
 )
 
+
 data class SchoolDetail(
     @SerializedName("id") val id: String,
     @SerializedName("name") val name: String,
-    @SerializedName("status") val status: String,
-    @SerializedName("create_date") val createDate: String,
-    @SerializedName("theme_color") val themeColor: String,
-    @SerializedName("logo_url") val logoUrl: String?
+    @SerializedName("logo_url") val logoUrl: String?,
+    @SerializedName("status") val status: String? = null,
+    @SerializedName("create_date") val createDate: String? = null,
+    @SerializedName("theme_color") val themeColor: String? = null
 )
 
 data class SchoolDetailsResponse(
@@ -147,12 +160,21 @@ data class SchoolDetailsResponse(
     @SerializedName("school") val school: SchoolDetail?
 )
 
+data class SchoolUpdateRequest(
+    @SerializedName("school_id") val schoolId: String,
+    @SerializedName("school_name") val schoolName: String,
+    @SerializedName("school_status") val schoolStatus: String,
+    @SerializedName("date") val date: String,
+    @SerializedName("theme_color") val themeColor: String,
+    @SerializedName("school_logo_base64") val schoolLogoBase64: String? = null
+)
+
+// --- Admin Related Data Classes ---
 data class AdminListResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("admins") val admins: List<Admin>
 )
-
 
 data class Admin(
     @SerializedName("id") val id: String,
@@ -164,21 +186,10 @@ data class Admin(
     @SerializedName("school_id") val schoolId: String?
 )
 
-// New response for fetching single Admin details
 data class AdminDetailsResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("admin") val admin: Admin?
-)
-
-// THIS IS THE MISSING DATA CLASS THAT CAUSED THE ERROR
-data class SchoolUpdateRequest(
-    @SerializedName("school_id") val schoolId: String,
-    @SerializedName("school_name") val schoolName: String,
-    @SerializedName("school_status") val schoolStatus: String,
-    @SerializedName("date") val date: String,
-    @SerializedName("theme_color") val themeColor: String,
-    @SerializedName("school_logo_base64") val schoolLogoBase64: String? = null // Logo can be optional for update
 )
 
 data class AdminUpdateRequest(
@@ -187,7 +198,7 @@ data class AdminUpdateRequest(
     @SerializedName("admin_gmail") val adminGmail: String,
     @SerializedName("admin_phone") val adminPhone: String,
     @SerializedName("admin_status") val adminStatus: String,
-    @SerializedName("admin_profile_base64") val adminProfileBase64: String? = null // Optional: for new image
+    @SerializedName("admin_profile_base64") val adminProfileBase64: String? = null
 )
 
 data class AdminPasswordChangeRequest(
@@ -196,27 +207,64 @@ data class AdminPasswordChangeRequest(
     @SerializedName("new_password") val newPassword: String
 )
 
+// --- Main Admin Related Data Classes ---
 data class MainAdmin(
-    val madminID: String,
-    val madminName: String,
-    val madminGmail: String,
-    val madminPassword: String
+    @SerializedName("madminID") val madminID: String,
+    @SerializedName("madminName") val madminName: String,
+    @SerializedName("madminGmail") val madminGmail: String,
+    @SerializedName("madminPassword") val madminPassword: String
 )
 
 data class MainAdminDetailsResponse(
-    val status: String,
-    val message: String,
-    val mainAdmin: MainAdmin?
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("mainAdmin") val mainAdmin: MainAdmin?
 )
 
 data class MainAdminUpdateRequest(
-    val madminID: String,
-    val madminName: String,
-    val madminGmail: String
+    @SerializedName("madminID") val madminID: String,
+    @SerializedName("madminName") val madminName: String,
+    @SerializedName("madminGmail") val madminGmail: String
 )
 
 data class MainAdminPasswordChangeRequest(
-    val madminID: String,
-    val currentPassword: String,
-    val newPassword: String
+    @SerializedName("madminID") val madminID: String,
+    @SerializedName("currentPassword") val currentPassword: String,
+    @SerializedName("new_password") val newPassword: String
+)
+
+// --- Login Specific Data Classes ---
+data class LoginRequest(
+    @SerializedName("email") val email: String,
+    @SerializedName("password") val password: String
+)
+
+data class MainAdminLoginResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String,
+    @SerializedName("user_id") val userId: String? = null,
+    @SerializedName("email") val email: String? = null
+)
+
+data class AdminLoginResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String,
+    @SerializedName("admin_info") val adminInfo: AdminLoginInfo?
+)
+
+data class AdminLoginInfo(
+    @SerializedName("admin_id") val adminId: String,
+    @SerializedName("email") val email: String,
+    @SerializedName("name") val name: String,
+    @SerializedName("school_id") val schoolId: String
+)
+
+data class FranchiseRequest(
+    @SerializedName("frName") val frName: String,
+    @SerializedName("frAddress") val frAddress: String,
+    @SerializedName("frPhone") val frPhone: String,
+    @SerializedName("frGmail") val frGmail: String,
+    @SerializedName("frStatus") val frStatus: String,
+    @SerializedName("schID") val schID: String,
+    @SerializedName("adminID") val adminID: String
 )

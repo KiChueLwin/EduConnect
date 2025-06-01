@@ -1,5 +1,3 @@
-
-
 package com.example.communicationbook
 
 import android.app.Activity

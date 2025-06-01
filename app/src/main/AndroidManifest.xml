@@ -18,6 +18,12 @@
         android:theme="@style/Theme.CommunicationBook"
         tools:targetApi="31">
         <activity
+            android:name=".AddFranchiseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AdminDashboardActivity"
+            android:exported="false" />
+        <activity
             android:name=".ChangeMainAdminPasswordActivity"
             android:exported="false" />
         <activity
