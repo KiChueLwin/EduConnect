@@ -1,13 +1,14 @@
 <?php
 
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-ini_set('log_errors', 1);
-ini_set('error_log', 'C:/xampp/apache/logs/error.log'); 
+// REMOVE TEMPORARY PHP ERROR DISPLAY SETTINGS for production.
+// error_reporting(E_ALL);
+// ini_set('display_errors', 1);
+// ini_set('log_errors', 1);
+// ini_set('error_log', 'C:/xampp/apache/logs/error.log');
 
 header("Content-Type: application/json");
 
-include 'db_connect.php'; 
+include 'db_connect.php';
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -18,12 +19,14 @@ if ($conn->connect_error) {
 }
 
 // Get school_id from GET parameters
-$schoolId = $_GET['school_id'] ?? '';
+// CHANGED: Expecting 'schID' to match the Android @Query parameter name
+$schoolId = $_GET['schID'] ?? '';
 
 // Clean schoolId, removing potential quotes and whitespace
 $schoolId = trim($schoolId, "\"'\t\n\r\0\x0B");
 
-error_log("DEBUG: get_admins_by_school.php - Received schoolId: '" . ($_GET['school_id'] ?? 'NULL') . "'");
+// Debug logging - Keep these as they are very helpful
+error_log("DEBUG: get_admins_by_school.php - Received schoolId (from GET[schID]): '" . ($_GET['schID'] ?? 'NULL') . "'");
 error_log("DEBUG: get_admins_by_school.php - Cleaned schoolId for query: '" . $schoolId . "'");
 
 if (empty($schoolId)) {
@@ -31,7 +34,6 @@ if (empty($schoolId)) {
     $conn->close();
     exit();
 }
-
 
 $sql = "SELECT adminID, adminName, adminGmail, adminProfile FROM admin WHERE schID = ? AND adminStatus = 'Active'";
 $stmt = $conn->prepare($sql);
@@ -55,7 +57,6 @@ if ($result->num_rows > 0) {
             "id" => $row['adminID'],
             "name" => $row['adminName'],
             "gmail" => $row['adminGmail'],
-            
             "profile_url" => ($row['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $row['adminProfile'] : null)
         ];
     }
