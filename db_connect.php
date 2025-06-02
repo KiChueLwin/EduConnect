@@ -2,7 +2,7 @@
 
 $servername = "localhost"; 
 $username = "root"; 
-$password = "Ki291203@@1"; 
+$password = ""; 
 $dbname = "communicationbook"; 
 
 // Create connection
