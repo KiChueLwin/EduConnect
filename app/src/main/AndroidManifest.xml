@@ -18,6 +18,12 @@
         android:theme="@style/Theme.CommunicationBook"
         tools:targetApi="31">
         <activity
+            android:name=".UpdateFranchiseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".FranchiseListActivity"
+            android:exported="false" />
+        <activity
             android:name=".AddFranchiseActivity"
             android:exported="false" />
         <activity

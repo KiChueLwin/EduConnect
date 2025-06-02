@@ -1,5 +1,6 @@
 package com.example.communicationbook
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.ArrayAdapter
@@ -27,6 +28,7 @@ class AddFranchiseActivity : AppCompatActivity() {
     private lateinit var etFranchiseGmail: TextInputEditText
     private lateinit var actFranchiseStatus: AutoCompleteTextView
     private lateinit var btnAddFranchise: Button
+    private lateinit var btnViewFranchiseList: Button // New button declaration
     private lateinit var ivBack: ImageView
     private lateinit var tvToolbarTitle: TextView
 
@@ -51,7 +53,6 @@ class AddFranchiseActivity : AppCompatActivity() {
 
         Log.d("AddFranchiseActivity", "Received Admin ID: $adminId, School ID: $schoolId")
 
-
         // Initialize UI elements
         ivBack = findViewById(R.id.iv_back)
         tvToolbarTitle = findViewById(R.id.tv_title_toolbar)
@@ -61,6 +62,7 @@ class AddFranchiseActivity : AppCompatActivity() {
         etFranchiseGmail = findViewById(R.id.et_franchise_gmail)
         actFranchiseStatus = findViewById(R.id.act_franchise_status)
         btnAddFranchise = findViewById(R.id.btn_add_franchise)
+        btnViewFranchiseList = findViewById(R.id.btn_view_franchise_list) // Initialize new button
 
         tvToolbarTitle.text = "Add New Franchise"
 
@@ -76,14 +78,23 @@ class AddFranchiseActivity : AppCompatActivity() {
         btnAddFranchise.setOnClickListener {
             addFranchise()
         }
+
+        btnViewFranchiseList.setOnClickListener {
+            // Navigate to FranchiseListActivity
+            val intent = Intent(this, FranchiseListActivity::class.java).apply {
+                putExtra("admin_id", adminId)
+                putExtra("school_id", schoolId)
+            }
+            startActivity(intent)
+        }
     }
 
     private fun addFranchise() {
-        val frName = etFranchiseName.text.toString().trim() // Changed from fName
-        val frAddress = etFranchiseAddress.text.toString().trim() // Changed from fAddress
-        val frPhone = etFranchisePhone.text.toString().trim() // Changed from fPhone
-        val frGmail = etFranchiseGmail.text.toString().trim() // Changed from fGmail
-        val frStatus = actFranchiseStatus.text.toString().trim() // Changed from fStatus
+        val frName = etFranchiseName.text.toString().trim()
+        val frAddress = etFranchiseAddress.text.toString().trim()
+        val frPhone = etFranchisePhone.text.toString().trim()
+        val frGmail = etFranchiseGmail.text.toString().trim()
+        val frStatus = actFranchiseStatus.text.toString().trim()
 
         if (frName.isEmpty() || frAddress.isEmpty() || frPhone.isEmpty() || frGmail.isEmpty() || frStatus.isEmpty()) {
             Toast.makeText(this, "Please fill all fields.", Toast.LENGTH_SHORT).show()
@@ -95,13 +106,11 @@ class AddFranchiseActivity : AppCompatActivity() {
             return
         }
 
-        // Use the schoolId and adminId retrieved from the intent
         val schID = schoolId!!
         val adminID = adminId!!
 
         GlobalScope.launch(Dispatchers.IO) {
             try {
-                // Pass the correctly named variables to the FranchiseRequest constructor
                 val request = FranchiseRequest(frName, frAddress, frPhone, frGmail, frStatus, schID, adminID)
                 Log.d("AddFranchiseActivity", "Sending franchise request: $request")
                 val response = apiService.addFranchise(request)
@@ -112,7 +121,8 @@ class AddFranchiseActivity : AppCompatActivity() {
                         if (apiResponse != null && apiResponse.status == "success") {
                             Toast.makeText(this@AddFranchiseActivity, apiResponse.message, Toast.LENGTH_LONG).show()
                             Log.d("AddFranchiseActivity", "Franchise added successfully: ${apiResponse.message}")
-                            finish() // Go back to the previous activity (AdminDashboard)
+                            // Optionally clear fields or navigate back
+                            // finish()
                         } else {
                             val errorMessage = apiResponse?.message ?: "Unknown error"
                             Toast.makeText(this@AddFranchiseActivity, "Failed to add franchise: $errorMessage", Toast.LENGTH_LONG).show()

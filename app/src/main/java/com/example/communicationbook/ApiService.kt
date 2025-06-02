@@ -97,8 +97,29 @@ interface ApiService {
     @POST("admin_login.php")
     suspend fun adminLogin(@Body request: LoginRequest): Response<AdminLoginResponse>
 
+    // --- Franchise Endpoints ---
     @POST("add_franchise.php")
     suspend fun addFranchise(@Body request: FranchiseRequest): Response<ApiResponse>
+
+    @GET("get_franchises.php")
+    suspend fun getFranchisesBySchoolAndStatus(
+        @Query("schID") schID: String,
+        @Query("frStatus") frStatus: String = "Active"
+    ): Response<FranchiseListResponse>
+
+    @FormUrlEncoded
+    @POST("update_franchise_status.php")
+    suspend fun updateFranchiseStatus(
+        @Field("frID") frID: String,
+        @Field("frStatus") frStatus: String
+    ): Response<ApiResponse>
+
+    @GET("get_franchise_details.php")
+    suspend fun getFranchiseDetails(@Query("frID") frID: String): Response<FranchiseDetailsResponse>
+
+    @POST("update_franchise_details.php")
+    suspend fun updateFranchiseDetails(@Body request: FranchiseUpdateRequest): Response<ApiResponse>
+
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
@@ -259,6 +280,7 @@ data class AdminLoginInfo(
     @SerializedName("school_id") val schoolId: String
 )
 
+// --- Franchise Specific Data Classes ---
 data class FranchiseRequest(
     @SerializedName("frName") val frName: String,
     @SerializedName("frAddress") val frAddress: String,
@@ -267,4 +289,37 @@ data class FranchiseRequest(
     @SerializedName("frStatus") val frStatus: String,
     @SerializedName("schID") val schID: String,
     @SerializedName("adminID") val adminID: String
+)
+
+data class Franchise(
+    @SerializedName("frID") val frID: String,
+    @SerializedName("frName") val frName: String,
+    @SerializedName("frAddress") val frAddress: String,
+    @SerializedName("frPhone") val frPhone: String,
+    @SerializedName("frGmail") val frGmail: String,
+    @SerializedName("frStatus") val frStatus: String,
+    @SerializedName("schID") val schID: String,
+    @SerializedName("adminID") val adminID: String
+)
+
+data class FranchiseListResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("franchises") val franchises: List<Franchise>?
+)
+
+data class FranchiseDetailsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("franchise") val franchise: Franchise?
+)
+
+data class FranchiseUpdateRequest(
+    @SerializedName("frID") val frID: String,
+    @SerializedName("frName") val frName: String,
+    @SerializedName("frAddress") val frAddress: String,
+    @SerializedName("frPhone") val frPhone: String,
+    @SerializedName("frGmail") val frGmail: String,
+    @SerializedName("frStatus") val frStatus: String
+
 )
