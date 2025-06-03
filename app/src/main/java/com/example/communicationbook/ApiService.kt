@@ -16,6 +16,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
+import java.util.concurrent.TimeUnit
 
 interface ApiService {
 
@@ -71,14 +72,25 @@ interface ApiService {
         @Field("status") status: String
     ): Response<ApiResponse>
 
+    // Existing getAdminDetails (keep if used elsewhere for a different purpose)
     @GET("get_admin_details.php")
     suspend fun getAdminDetails(@Query("admin_id") adminId: String): Response<AdminDetailsResponse>
 
-    @POST("update_admin_details.php")
+    // NEW: Get Admin Profile Endpoint (if it's different from general details)
+    @GET("get_admin_profile.php")
+    suspend fun getAdminProfile(@Query("admin_id") adminId: String): Response<AdminDetailsResponse>
+
+    @POST("update_admin_profile.php")
     suspend fun updateAdminDetails(@Body request: AdminUpdateRequest): Response<ApiResponse>
 
+    // Existing: This is likely for Main Admin interacting with Admin passwords
     @POST("change_admin_password.php")
     suspend fun changeAdminPassword(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
+
+    // NEW: For an Admin changing THEIR OWN password
+    @POST("change_password_by_admin.php") // <--- NEW ENDPOINT for Admin's self-password change
+    suspend fun changePasswordForAdmin(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
+
 
     // --- Main Admin Management Endpoints ---
     @GET("get_main_admin_details.php")
@@ -122,7 +134,7 @@ interface ApiService {
 
 
     companion object {
-        const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
+        const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/" // IMPORTANT: Use your actual XAMPP IP/URL
 
         fun create(): ApiService {
             val logging = HttpLoggingInterceptor().apply {
@@ -131,6 +143,9 @@ interface ApiService {
 
             val httpClient = OkHttpClient.Builder()
                 .addInterceptor(logging)
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .writeTimeout(30, TimeUnit.SECONDS)
                 .build()
 
             val retrofit = Retrofit.Builder()
@@ -143,7 +158,7 @@ interface ApiService {
     }
 }
 
-// --- Data Classes for API Responses and Requests (Defined within or accessible to network package) ---
+// --- Data Classes (no changes needed for existing ones, just ensure they are here or imported) ---
 
 // Generic response for simple success/failure messages
 data class ApiResponse(
@@ -164,7 +179,6 @@ data class School(
     @SerializedName("name") val name: String,
     @SerializedName("logo_url") val logoUrl: String?
 )
-
 
 data class SchoolDetail(
     @SerializedName("id") val id: String,
@@ -222,6 +236,7 @@ data class AdminUpdateRequest(
     @SerializedName("admin_profile_base64") val adminProfileBase64: String? = null
 )
 
+// This data class is used for BOTH Admin's self-change and Main Admin's reset/change of an Admin
 data class AdminPasswordChangeRequest(
     @SerializedName("admin_id") val adminId: String,
     @SerializedName("current_password") val currentPassword: String,
