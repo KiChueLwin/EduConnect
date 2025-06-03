@@ -2,8 +2,6 @@
 
 header("Content-Type: application/json");
 
-// Include your database connection details. Make sure this file contains:
-// $servername, $username, $password, $dbname
 include 'db_connect.php'; 
 
 $response = array();
@@ -27,10 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $response['status'] = "error";
         $response['message'] = "School ID is missing.";
     } else {
-        // Prepare the SQL statement to prevent SQL injection
-        // IMPORTANT: Added 'schCreateDate' to the SELECT statement as per your DB schema.
-        // Using exact column names from your table: schID, schName, schAddress, etc.
-        $stmt = $conn->prepare("SELECT schID, schName, schAddress, schContact, schLogo, schCreateDate FROM school WHERE schID = ?");
+        
+        $stmt = $conn->prepare("SELECT schID, schName, schLogo, schCreateDate FROM school WHERE schID = ?");
 
         if ($stmt === false) {
             $response['status'] = "error";
@@ -55,8 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $response['school'] = [
                     "id" => $school['schID'],
                     "name" => $school['schName'], // Retrieved school name
-                    
-                    
+                
                     "created_date" => $school['schCreateDate'], // Map schCreateDate from DB to 'created_date' in JSON
                     // Construct full URL for the logo. Adjust the base URL if needed.
                     // Assuming schLogo field stores relative path like 'uploads/school_logos/...'
