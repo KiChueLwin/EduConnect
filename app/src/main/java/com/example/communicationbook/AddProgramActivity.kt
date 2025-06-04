@@ -31,6 +31,7 @@ class AddProgramActivity : AppCompatActivity() {
     private lateinit var btnSelectFranchises: Button
     private lateinit var tvSelectedFranchises: TextView
     private lateinit var btnAddProgram: Button
+    private lateinit var btnViewProgramList: Button // Added for navigation to ProgramListActivity
 
     private val apiService = ApiService.create()
     private var adminId: String? = null
@@ -41,11 +42,13 @@ class AddProgramActivity : AppCompatActivity() {
     private val selectedFranchiseNames = mutableListOf<String>()
 
     // Define a TAG for logging
-    private val TAG = "AddProgramActivity" // <--- Add this TAG
+    private val TAG = "AddProgramActivity"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(TAG, "onCreate: AddProgramActivity started.") // NEW LOG
         setContentView(R.layout.activity_add_program)
+        Log.d(TAG, "onCreate: Layout set.") // NEW LOG
 
         // Initialize UI elements
         ivBack = findViewById(R.id.iv_back)
@@ -54,17 +57,21 @@ class AddProgramActivity : AppCompatActivity() {
         btnSelectFranchises = findViewById(R.id.btn_select_franchises)
         tvSelectedFranchises = findViewById(R.id.tv_selected_franchises)
         btnAddProgram = findViewById(R.id.btn_add_program)
+        btnViewProgramList = findViewById(R.id.btn_view_program_list) // Initialize the new button
+        Log.d(TAG, "onCreate: UI elements initialized.") // NEW LOG
 
-        // Get adminId and schoolId from intent (assuming they are passed from a previous activity, like AdminHome)
+        // Get adminId and schoolId from intent
         adminId = intent.getStringExtra("admin_id")
         schoolId = intent.getStringExtra("school_id")
+        Log.d(TAG, "onCreate: Received schoolId=$schoolId, adminId=$adminId") // NEW LOG
 
         if (schoolId.isNullOrEmpty()) {
             Toast.makeText(this, "School ID not found. Cannot add program.", Toast.LENGTH_SHORT).show()
-            Log.e(TAG, "School ID is null or empty from Intent extras. Cannot add program.")
+            Log.e(TAG, "School ID is null or empty from Intent extras. Cannot add program. Finishing.")
             finish()
             return
         }
+        Log.d(TAG, "onCreate: School ID is valid.") // NEW LOG
 
         // Setup Back Button
         ivBack.setOnClickListener {
@@ -92,6 +99,14 @@ class AddProgramActivity : AppCompatActivity() {
         // Setup Add Program Button
         btnAddProgram.setOnClickListener {
             addNewProgram()
+        }
+
+        // Setup View Program List Button
+        btnViewProgramList.setOnClickListener {
+            val intent = Intent(this, ProgramListActivity::class.java).apply {
+                putExtra("school_id", schoolId)
+            }
+            startActivity(intent)
         }
     }
 

@@ -87,21 +87,21 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
         // --- END Profile Icon ---
 
-        // --- MODIFIED: Add Program click listener ---
         findViewById<ImageView>(R.id.iv_add_program).setOnClickListener {
+            Log.d("AdminDashboardActivity", "Add Program button clicked.")
             if (schoolId != null && adminId != null) {
+                Log.d("AdminDashboardActivity", "School ID: $schoolId, Admin ID: $adminId. Launching AddProgramActivity.")
                 val intent = Intent(this, AddProgramActivity::class.java).apply {
-                    // Pass schoolId and adminId to the AddProgramActivity
                     putExtra("school_id", schoolId)
                     putExtra("admin_id", adminId)
                 }
                 startActivity(intent)
+                Log.d("AdminDashboardActivity", "Intent to AddProgramActivity dispatched.")
             } else {
                 Toast.makeText(this, "Cannot add program: Missing school or admin ID.", Toast.LENGTH_SHORT).show()
                 Log.e("AdminDashboardActivity", "Attempted to add program without schoolId ($schoolId) or adminId ($adminId).")
             }
         }
-        // --- END MODIFIED ---
 
         // Add Franchise click listener
         findViewById<ImageView>(R.id.iv_add_franchise).setOnClickListener {

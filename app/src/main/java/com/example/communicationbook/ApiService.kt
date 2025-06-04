@@ -142,8 +142,10 @@ interface ApiService {
     @GET("get_program_count_by_school.php")
     suspend fun getProgramCountBySchool(@Query("schID") schID: String): Response<ProgramCountResponse>
 
-
-
+    @GET("get_programs_by_school.php")
+    suspend fun getProgramsBySchoolId(
+        @Query("schID") schID: String
+    ): Response<ProgramListResponse>
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/" // IMPORTANT: Use your actual XAMPP IP/URL
@@ -374,4 +376,16 @@ data class ProgramCountResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("count") val count: Int // Assuming PHP returns a direct count
+)
+
+data class Program(
+    @SerializedName("pgID") val pgID: String,
+    @SerializedName("pgName") val pgName: String,
+    @SerializedName("pgStatus") val pgStatus: String
+)
+
+data class ProgramListResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("programs") val programs: List<Program>? // Use List<Program>?
 )
