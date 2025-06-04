@@ -1,4 +1,3 @@
-// AdminDashboardActivity.kt
 package com.example.communicationbook
 
 import android.content.Intent
@@ -30,6 +29,8 @@ class AdminDashboardActivity : AppCompatActivity() {
 
     // Count TextView for Franchises (Programs count is managed by XML default/initial state only)
     private lateinit var tvFranchisesCount: TextView
+    // NEW: TextView for Programs Count
+    private lateinit var tvProgramsCount: TextView
 
     private val apiService = ApiService.create()
 
@@ -50,8 +51,9 @@ class AdminDashboardActivity : AppCompatActivity() {
         tvSchoolCreatedDate = findViewById(R.id.tv_school_created_date)
         ivSchoolLogo = findViewById(R.id.iv_school_logo)
 
-        // Initialize franchise count TextView
+        // Initialize count TextViews
         tvFranchisesCount = findViewById(R.id.tv_franchises_count)
+        tvProgramsCount = findViewById(R.id.tv_programs_count) // Initialize programs count TextView
 
         // Get school_id and admin_id from the Intent that started this activity
         schoolId = intent.getStringExtra("school_id")
@@ -63,6 +65,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         if (schoolId != null && schoolId!!.isNotEmpty()) {
             fetchSchoolDetails(schoolId!!)
             fetchFranchiseCount(schoolId!!) // Fetch franchise count
+            fetchProgramCount(schoolId!!) // NEW: Fetch program count
         } else {
             Toast.makeText(this, "School ID not found for admin. Please log in again.", Toast.LENGTH_LONG).show()
             Log.e("AdminDashboardActivity", "School ID is null or empty from Intent extras. Cannot fetch school details.")
@@ -70,7 +73,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             // finish()
         }
 
-        // --- NEW: Profile Icon Click Listener ---
+        // --- Profile Icon Click Listener ---
         ivAdminProfileToolbar.setOnClickListener {
             if (adminId != null) {
                 val intent = Intent(this, AdminProfileActivity::class.java).apply {
@@ -82,13 +85,25 @@ class AdminDashboardActivity : AppCompatActivity() {
                 Log.e("AdminDashboardActivity", "Attempted to open admin profile without adminId.")
             }
         }
-        // --- END NEW ---
+        // --- END Profile Icon ---
 
-        // Add Program click listener (only shows a toast)
+        // --- MODIFIED: Add Program click listener ---
         findViewById<ImageView>(R.id.iv_add_program).setOnClickListener {
-            Toast.makeText(this, "Add Program clicked! Program functionality not yet implemented.", Toast.LENGTH_SHORT).show()
+            if (schoolId != null && adminId != null) {
+                val intent = Intent(this, AddProgramActivity::class.java).apply {
+                    // Pass schoolId and adminId to the AddProgramActivity
+                    putExtra("school_id", schoolId)
+                    putExtra("admin_id", adminId)
+                }
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Cannot add program: Missing school or admin ID.", Toast.LENGTH_SHORT).show()
+                Log.e("AdminDashboardActivity", "Attempted to add program without schoolId ($schoolId) or adminId ($adminId).")
+            }
         }
+        // --- END MODIFIED ---
 
+        // Add Franchise click listener
         findViewById<ImageView>(R.id.iv_add_franchise).setOnClickListener {
             if (schoolId != null && adminId != null) {
                 val intent = Intent(this, AddFranchiseActivity::class.java).apply {
@@ -106,9 +121,10 @@ class AdminDashboardActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Refresh franchise count when returning to the dashboard
+        // Refresh counts when returning to the dashboard
         schoolId?.let {
             fetchFranchiseCount(it)
+            fetchProgramCount(it) // NEW: Refresh program count
         }
         // You might also want to refresh school details if they can be updated elsewhere
         // schoolId?.let {
@@ -224,6 +240,64 @@ class AdminDashboardActivity : AppCompatActivity() {
                     tvFranchisesCount.text = "!" // Indicate unexpected error
                     Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting franchise count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Unexpected error getting franchise count: ${e.message}", e)
+                }
+            }
+        }
+    }
+
+    // NEW: Function to fetch Program Count
+    private fun fetchProgramCount(schoolId: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                Log.d("AdminDashboardActivity", "Fetching program count for schID: $schoolId...")
+                // You'll need a new API endpoint for this. Let's assume getProgramsBySchool and count them.
+                // Or a specific endpoint like getProgramCountBySchool.
+                // For now, I'll use a placeholder that assumes a new endpoint `getProgramsBySchool`
+                // and you'll need to implement that in ApiService and a corresponding PHP.
+                // For demonstration, let's just count programs linked to *any* franchise belonging to this school.
+                // A better approach would be to have a dedicated PHP endpoint for program count.
+
+                // Temporarily, let's imagine an endpoint that returns all programs for a school's franchises.
+                // The actual count might need to be refined based on how you want to define "programs for this school".
+                // For simplicity, let's create a hypothetical endpoint `get_program_count_by_school.php`
+                val response = apiService.getProgramCountBySchool(schoolId)
+
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        val programCountResponse = response.body()
+                        if (programCountResponse != null && programCountResponse.status == "success") {
+                            val count = programCountResponse.count // Assuming the response returns a 'count' field
+                            tvProgramsCount.text = count.toString()
+                            Log.d("AdminDashboardActivity", "Program count loaded: $count for School ID: $schoolId")
+                        } else {
+                            val errorMessage = programCountResponse?.message ?: "Unknown error"
+                            tvProgramsCount.text = "0"
+                            Toast.makeText(this@AdminDashboardActivity, "Failed to load program count: $errorMessage", Toast.LENGTH_SHORT).show()
+                            Log.e("AdminDashboardActivity", "API returned status error for programs: ${programCountResponse?.status}, Message: $errorMessage")
+                        }
+                    } else {
+                        val errorBody = response.errorBody()?.string()
+                        val serverMessage = try {
+                            JSONObject(errorBody ?: "{}").optString("message", "No specific server message.")
+                        } catch (e: Exception) {
+                            "Error parsing error body."
+                        }
+                        tvProgramsCount.text = "!"
+                        Toast.makeText(this@AdminDashboardActivity, "Program count API failed. Code: ${response.code()} - $serverMessage", Toast.LENGTH_SHORT).show()
+                        Log.e("AdminDashboardActivity", "Program count API call failed. Code: ${response.code()} - $serverMessage")
+                    }
+                }
+            } catch (e: IOException) {
+                withContext(Dispatchers.Main) {
+                    tvProgramsCount.text = "!"
+                    Toast.makeText(this@AdminDashboardActivity, "Network error fetching program count: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("AdminDashboardActivity", "Network error fetching program count: ${e.message}", e)
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    tvProgramsCount.text = "!"
+                    Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting program count: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("AdminDashboardActivity", "Unexpected error getting program count: ${e.message}", e)
                 }
             }
         }

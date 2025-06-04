@@ -132,6 +132,18 @@ interface ApiService {
     @POST("update_franchise_details.php")
     suspend fun updateFranchiseDetails(@Body request: FranchiseUpdateRequest): Response<ApiResponse>
 
+    @POST("add_program.php")
+    suspend fun addProgram(@Body request: AddProgramRequest): Response<ProgramAddResponse>
+
+
+    @POST("add_frapro.php")
+    suspend fun addFraPro(@Body request: AddFraProRequest): Response<ApiResponse>
+
+    @GET("get_program_count_by_school.php")
+    suspend fun getProgramCountBySchool(@Query("schID") schID: String): Response<ProgramCountResponse>
+
+
+
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/" // IMPORTANT: Use your actual XAMPP IP/URL
@@ -337,4 +349,29 @@ data class FranchiseUpdateRequest(
     @SerializedName("frGmail") val frGmail: String,
     @SerializedName("frStatus") val frStatus: String
 
+)
+
+// For adding a new program
+data class AddProgramRequest(
+    @SerializedName("pgName") val pgName: String,
+    @SerializedName("pgStatus") val pgStatus: String
+)
+
+// Response for adding a program
+data class ProgramAddResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("pgId") val pgId: String? // Include the newly generated Program ID
+)
+
+// For linking a program to a franchise
+data class AddFraProRequest(
+    @SerializedName("frID") val frID: String,
+    @SerializedName("pgID") val pgID: String
+)
+
+data class ProgramCountResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("count") val count: Int // Assuming PHP returns a direct count
 )
