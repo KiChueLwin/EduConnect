@@ -22,13 +22,12 @@ if (empty($schID)) {
     exit();
 }
 
-// Query to count distinct programs linked to franchises within a specific school
-// This assumes a program is "for" a school if it's linked to any of that school's franchises.
+// Modified Query: Add condition to count only programs where pgStatus is 'Active'
 $sql = "SELECT COUNT(DISTINCT p.pgID) AS program_count
         FROM program p
         INNER JOIN frapro fp ON p.pgID = fp.pgID
         INNER JOIN franchise f ON fp.frID = f.frID
-        WHERE f.schID = ?";
+        WHERE f.schID = ? AND p.pgStatus = 'Active'"; // <-- Added this condition
 
 $stmt = $conn->prepare($sql);
 if ($stmt === false) {
@@ -47,11 +46,11 @@ if ($result->num_rows > 0) {
     $row = $result->fetch_assoc();
     $count = $row['program_count'];
     $response['status'] = "success";
-    $response['message'] = "Program count fetched successfully.";
+    $response['message'] = "Active program count fetched successfully."; 
     $response['count'] = $count;
 } else {
     $response['status'] = "info";
-    $response['message'] = "No programs found for this school.";
+    $response['message'] = "No active programs found for this school."; 
     $response['count'] = 0;
 }
 
