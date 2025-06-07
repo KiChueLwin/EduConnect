@@ -7,6 +7,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView // Import CardView
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.communicationbook.network.ApiService
@@ -31,6 +32,11 @@ class AdminDashboardActivity : AppCompatActivity() {
     private lateinit var tvFranchisesCount: TextView
     // NEW: TextView for Programs Count
     private lateinit var tvProgramsCount: TextView
+    // NEW: TextView for Classes Count
+    private lateinit var tvClassesCount: TextView // Declare tvClassesCount
+
+    // NEW: CardView for Classes
+    private lateinit var cardClasses: CardView // Declare cardClasses
 
     private val apiService = ApiService.create()
 
@@ -54,6 +60,10 @@ class AdminDashboardActivity : AppCompatActivity() {
         // Initialize count TextViews
         tvFranchisesCount = findViewById(R.id.tv_franchises_count)
         tvProgramsCount = findViewById(R.id.tv_programs_count) // Initialize programs count TextView
+        tvClassesCount = findViewById(R.id.tv_classes_count) // Initialize classes count TextView
+
+        // Initialize CardView for Classes
+        cardClasses = findViewById(R.id.card_classes) // Initialize cardClasses
 
         // Get school_id and admin_id from the Intent that started this activity
         schoolId = intent.getStringExtra("school_id")
@@ -66,6 +76,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             fetchSchoolDetails(schoolId!!)
             fetchFranchiseCount(schoolId!!) // Fetch franchise count
             fetchProgramCount(schoolId!!) // NEW: Fetch program count
+            fetchClassCount(schoolId!!) // NEW: Fetch class count
         } else {
             Toast.makeText(this, "School ID not found for admin. Please log in again.", Toast.LENGTH_LONG).show()
             Log.e("AdminDashboardActivity", "School ID is null or empty from Intent extras. Cannot fetch school details.")
@@ -117,6 +128,35 @@ class AdminDashboardActivity : AppCompatActivity() {
                 Log.e("AdminDashboardActivity", "Attempted to add franchise without schoolId ($schoolId) or adminId ($adminId).")
             }
         }
+
+        // NEW: Add click listener for the "Classes" CardView
+        cardClasses.setOnClickListener {
+            Log.d("AdminDashboardActivity", "Classes CardView clicked.")
+            if (schoolId != null && adminId != null) {
+                val intent = Intent(this, AddClassActivity::class.java).apply {
+                    putExtra("school_id", schoolId)
+                    putExtra("admin_id", adminId)
+                }
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Cannot add class: Missing school or admin ID.", Toast.LENGTH_SHORT).show()
+                Log.e("AdminDashboardActivity", "Attempted to open AddClassActivity without schoolId ($schoolId) or adminId ($adminId).")
+            }
+        }
+        // NEW: Add click listener for the "Add Class" ImageView
+        findViewById<ImageView>(R.id.iv_add_class).setOnClickListener {
+            Log.d("AdminDashboardActivity", "Add Class button clicked.")
+            if (schoolId != null && adminId != null) {
+                val intent = Intent(this, AddClassActivity::class.java).apply {
+                    putExtra("school_id", schoolId)
+                    putExtra("admin_id", adminId)
+                }
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Cannot add class: Missing school or admin ID.", Toast.LENGTH_SHORT).show()
+                Log.e("AdminDashboardActivity", "Attempted to open AddClassActivity via ImageView without schoolId ($schoolId) or adminId ($adminId).")
+            }
+        }
     }
 
     override fun onResume() {
@@ -125,6 +165,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         schoolId?.let {
             fetchFranchiseCount(it)
             fetchProgramCount(it) // NEW: Refresh program count
+            fetchClassCount(it) // NEW: Refresh class count
         }
         // You might also want to refresh school details if they can be updated elsewhere
         // schoolId?.let {
@@ -250,16 +291,6 @@ class AdminDashboardActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 Log.d("AdminDashboardActivity", "Fetching program count for schID: $schoolId...")
-                // You'll need a new API endpoint for this. Let's assume getProgramsBySchool and count them.
-                // Or a specific endpoint like getProgramCountBySchool.
-                // For now, I'll use a placeholder that assumes a new endpoint `getProgramsBySchool`
-                // and you'll need to implement that in ApiService and a corresponding PHP.
-                // For demonstration, let's just count programs linked to *any* franchise belonging to this school.
-                // A better approach would be to have a dedicated PHP endpoint for program count.
-
-                // Temporarily, let's imagine an endpoint that returns all programs for a school's franchises.
-                // The actual count might need to be refined based on how you want to define "programs for this school".
-                // For simplicity, let's create a hypothetical endpoint `get_program_count_by_school.php`
                 val response = apiService.getProgramCountBySchool(schoolId)
 
                 withContext(Dispatchers.Main) {
@@ -298,6 +329,58 @@ class AdminDashboardActivity : AppCompatActivity() {
                     tvProgramsCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting program count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Unexpected error getting program count: ${e.message}", e)
+                }
+            }
+        }
+    }
+
+    // NEW: Function to fetch Class Count (You will need a new API endpoint for this)
+    private fun fetchClassCount(schoolId: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                Log.d("AdminDashboardActivity", "Fetching class count for schID: $schoolId...")
+                // You will need to implement a new API endpoint in your PHP backend
+                // for fetching the class count by school ID.
+                // Let's assume you'll create `get_class_count_by_school.php` and a corresponding
+                // method `getClassCountBySchool` in `ApiService`.
+                val response = apiService.getClassCountBySchool(schoolId)
+
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        val classCountResponse = response.body()
+                        if (classCountResponse != null && classCountResponse.status == "success") {
+                            val count = classCountResponse.count
+                            tvClassesCount.text = count.toString()
+                            Log.d("AdminDashboardActivity", "Class count loaded: $count for School ID: $schoolId")
+                        } else {
+                            val errorMessage = classCountResponse?.message ?: "Unknown error"
+                            tvClassesCount.text = "0"
+                            Toast.makeText(this@AdminDashboardActivity, "Failed to load class count: $errorMessage", Toast.LENGTH_SHORT).show()
+                            Log.e("AdminDashboardActivity", "API returned status error for classes: ${classCountResponse?.status}, Message: $errorMessage")
+                        }
+                    } else {
+                        val errorBody = response.errorBody()?.string()
+                        val serverMessage = try {
+                            JSONObject(errorBody ?: "{}").optString("message", "No specific server message.")
+                        } catch (e: Exception) {
+                            "Error parsing error body."
+                        }
+                        tvClassesCount.text = "!"
+                        Toast.makeText(this@AdminDashboardActivity, "Class count API failed. Code: ${response.code()} - $serverMessage", Toast.LENGTH_SHORT).show()
+                        Log.e("AdminDashboardActivity", "Class count API call failed. Code: ${response.code()} - $serverMessage")
+                    }
+                }
+            } catch (e: IOException) {
+                withContext(Dispatchers.Main) {
+                    tvClassesCount.text = "!"
+                    Toast.makeText(this@AdminDashboardActivity, "Network error fetching class count: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("AdminDashboardActivity", "Network error fetching class count: ${e.message}", e)
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    tvClassesCount.text = "!"
+                    Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting class count: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("AdminDashboardActivity", "Unexpected error getting class count: ${e.message}", e)
                 }
             }
         }

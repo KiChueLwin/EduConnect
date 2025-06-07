@@ -147,8 +147,43 @@ interface ApiService {
         @Query("schID") schID: String
     ): Response<ProgramListResponse>
 
+    @GET("get_class_count_by_school.php")
+    suspend fun getClassCountBySchool(@Query("schID") schID: String): Response<ClassCountResponse>
+
+    @POST("update_program_status.php")
+    suspend fun updateProgramStatus(
+        @Body request: ProgramStatusUpdateRequest
+    ): Response<ApiResponse>
+
+
+
+    @GET("get_program_details_by_id.php")
+    suspend fun getProgramDetailsById(@Query("pgID") programId: String): Response<ProgramDetailsResponse>
+
+    @POST("update_program.php")
+    suspend fun updateProgram(@Body request: UpdateProgramRequest): Response<ApiResponse>
+
+    @POST("add_class.php")
+    suspend fun addClass(@Body request: AddClassRequest): Response<AddClassResponse>
+
+    @GET("get_classes_by_school.php")
+    suspend fun getClassesBySchoolId(@Query("schID") schID: String): Response<ClassesResponse>
+
+    // New endpoint to fetch class details by class ID
+    @GET("get_class_details.php")
+    suspend fun getClassDetailsById(@Query("clID") clID: String): Response<ClassDetailsResponse>
+
+    // New endpoint to update class status (e.g., deactivate)
+    @POST("update_class_status.php")
+    suspend fun updateClassStatus(@Body request: ClassStatusUpdateRequest): Response<UpdateClassResponse>
+
+    // New endpoint to update class details
+    @POST("update_class.php")
+    suspend fun updateClass(@Body request: UpdateClassRequest): Response<UpdateClassResponse>
+
+
     companion object {
-        const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/" // IMPORTANT: Use your actual XAMPP IP/URL
+        const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
 
         fun create(): ApiService {
             val logging = HttpLoggingInterceptor().apply {
@@ -381,11 +416,108 @@ data class ProgramCountResponse(
 data class Program(
     @SerializedName("pgID") val pgID: String,
     @SerializedName("pgName") val pgName: String,
-    @SerializedName("pgStatus") val pgStatus: String
+    @SerializedName("pgStatus") val pgStatus: String,
+    @SerializedName("frName") val frName: String,
+    @SerializedName("created_at") val programCreatedAt: String
 )
 
 data class ProgramListResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("programs") val programs: List<Program>? // Use List<Program>?
+    @SerializedName("programs") val programs: List<Program>?
+)
+
+data class ProgramStatusUpdateRequest(
+    @SerializedName("pgID") val pgID: String,
+    @SerializedName("pgStatus") val pgStatus: String
+)
+
+// Data class for fetching single program details
+data class ProgramDetailsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("program") val program: ProgramDetail? = null, // Detail for a single program
+    @SerializedName("selected_franchises") val selectedFranchises: List<SelectedFranchise>? = null // List of linked franchises
+)
+
+data class ProgramDetail(
+    @SerializedName("pgID") val pgID: String,
+    @SerializedName("pgName") val pgName: String,
+    @SerializedName("pgStatus") val pgStatus: String,
+    @SerializedName("created_at") val createdAt: String
+)
+
+data class SelectedFranchise(
+    @SerializedName("frID") val frID: String,
+    @SerializedName("frName") val frName: String
+)
+
+data class UpdateProgramRequest(
+    @SerializedName("pgID") val pgID: String,
+    @SerializedName("pgName") val pgName: String,
+    @SerializedName("pgStatus") val pgStatus: String,
+    @SerializedName("selectedFranchiseIDs") val selectedFranchiseIDs: List<String>
+)
+
+// class
+data class ClassCountResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("count") val count: Int
+)
+
+data class AddClassRequest(
+    @SerializedName("clName") val clName: String,
+    @SerializedName("clStatus") val clStatus: String,
+    @SerializedName("pgID") val pgID: String // Program ID for the class
+)
+
+// For adding a class response
+data class AddClassResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("clID") val clID: String? // Newly generated class ID
+)
+
+
+// For fetching classes
+data class Class(
+    @SerializedName("clID") val clID: String,
+    @SerializedName("clName") val clName: String,
+    @SerializedName("clStatus") val clStatus: String,
+    @SerializedName("pgID") val pgID: String, // Program ID associated with the class
+    @SerializedName("pgName") val pgName: String? = null, // Program Name (optional, fetched via join)
+    @SerializedName("classCreatedAt") val classCreatedAt: String? = null // Created at timestamp
+)
+
+data class ClassesResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("classes") val classes: List<Class>?
+)
+
+// For getting class details
+data class ClassDetailsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("classObj") val classObj: Class? // Using 'classObj' to avoid Kotlin keyword 'class'
+)
+
+// For updating class status (deactivate/activate)
+data class ClassStatusUpdateRequest(
+    @SerializedName("clID") val clID: String,
+    @SerializedName("clStatus") val clStatus: String
+)
+
+// For updating class details
+data class UpdateClassRequest(
+    @SerializedName("clID") val clID: String,
+    @SerializedName("clName") val clName: String,
+    @SerializedName("clStatus") val clStatus: String,
+    @SerializedName("pgID") val pgID: String
+)
+
+data class UpdateClassResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String
 )

@@ -1,5 +1,7 @@
 package com.example.communicationbook
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -11,6 +13,8 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts // Import for ActivityResultLauncher
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -19,6 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.communicationbook.network.ApiService
 import com.example.communicationbook.network.Program
+import com.example.communicationbook.network.ProgramStatusUpdateRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -37,6 +42,20 @@ class ProgramListActivity : AppCompatActivity() {
     private lateinit var programAdapter: ProgramAdapter
     private val apiService = ApiService.create()
     private var schoolId: String? = null
+
+    // NEW: ActivityResultLauncher for updating program
+    private val updateProgramLauncher: ActivityResultLauncher<Intent> =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                // If update was successful, reload the list
+                loadPrograms()
+                Toast.makeText(this, "Program updated successfully!", Toast.LENGTH_SHORT).show()
+            } else if (result.resultCode == Activity.RESULT_CANCELED) {
+                // Optionally handle canceled or failed update
+                Toast.makeText(this, "Program update cancelled or failed.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,14 +86,15 @@ class ProgramListActivity : AppCompatActivity() {
         programAdapter = ProgramAdapter(
             emptyList(),
             onDeleteClick = { programId ->
-                // For now, just show a toast for delete
-                Toast.makeText(this, "Delete Program ID: $programId (Not implemented)", Toast.LENGTH_SHORT).show()
-                // In a real app, you would call showDeleteConfirmationDialog(programId) and then delete the program
+                showDeactivationConfirmationDialog(programId)
             },
             onUpdateClick = { program ->
-                // For now, just show a toast for update
-                Toast.makeText(this, "Update Program: ${program.pgName} (Not implemented)", Toast.LENGTH_SHORT).show()
-                // In a real app, you would navigate to an UpdateProgramActivity
+                // MODIFIED: Launch UpdateProgramActivity
+                val intent = Intent(this, UpdateProgramActivity::class.java).apply {
+                    putExtra("program_id", program.pgID)
+                    putExtra("school_id", schoolId) // Pass school ID to UpdateProgramActivity
+                }
+                updateProgramLauncher.launch(intent) // Use the launcher
             }
         )
         recyclerView.adapter = programAdapter
@@ -141,7 +161,6 @@ class ProgramListActivity : AppCompatActivity() {
 
             GlobalScope.launch(Dispatchers.IO) {
                 try {
-                    // NEW: Call the new API endpoint to get programs by school ID
                     val response = apiService.getProgramsBySchoolId(schID)
 
                     withContext(Dispatchers.Main) {
@@ -186,16 +205,76 @@ class ProgramListActivity : AppCompatActivity() {
         }
     }
 
+    private fun showDeactivationConfirmationDialog(programId: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Confirm Deactivation")
+            .setMessage("Are you sure you want to deactivate this program? Its status will change to 'Inactive'.")
+            .setPositiveButton("Deactivate") { dialog, _ ->
+                deactivateProgram(programId)
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun deactivateProgram(programId: String) {
+        GlobalScope.launch(Dispatchers.IO) {
+            try {
+                val request = ProgramStatusUpdateRequest(pgID = programId, pgStatus = "Inactive")
+                val response = apiService.updateProgramStatus(request)
+
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        val apiResponse = response.body()
+                        if (apiResponse != null && apiResponse.status == "success") {
+                            Toast.makeText(this@ProgramListActivity, apiResponse.message, Toast.LENGTH_SHORT).show()
+                            loadPrograms() // Reload the list after deactivation, same as FranchiseListActivity
+                        } else {
+                            val errorMessage = apiResponse?.message ?: "Failed to deactivate program."
+                            Toast.makeText(this@ProgramListActivity, errorMessage, Toast.LENGTH_LONG).show()
+                            Log.e("ProgramListActivity", "Deactivation failed: $errorMessage")
+                        }
+                    } else {
+                        val errorBody = response.errorBody()?.string()
+                        val serverMessage = try {
+                            org.json.JSONObject(errorBody ?: "{}").optString("message", "No specific server message.")
+                        } catch (e: Exception) {
+                            "Error parsing error body."
+                        }
+                        val errorMessage = "API call failed. Code: ${response.code()} - $serverMessage"
+                        Toast.makeText(this@ProgramListActivity, errorMessage, Toast.LENGTH_LONG).show()
+                        Log.e("ProgramListActivity", "Deactivation API call failed: $errorMessage, Raw error: $errorBody")
+                    }
+                }
+            } catch (e: IOException) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@ProgramListActivity, "Network error: ${e.message}", Toast.LENGTH_LONG).show()
+                    Log.e("ProgramListActivity", "Network error during deactivation: ${e.message}", e)
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@ProgramListActivity, "An unexpected error occurred: ${e.message}", Toast.LENGTH_LONG).show()
+                    Log.e("ProgramListActivity", "Unexpected error during deactivation: ${e.message}", e)
+                }
+            }
+        }
+    }
+
+
     // Adapter for RecyclerView
     private inner class ProgramAdapter(
         private var programs: List<Program>,
-        private val onDeleteClick: (String) -> Unit, // Lambda to handle delete click
-        private val onUpdateClick: (Program) -> Unit // Lambda to handle update click
+        private val onDeleteClick: (String) -> Unit,
+        private val onUpdateClick: (Program) -> Unit
     ) : RecyclerView.Adapter<ProgramAdapter.ProgramViewHolder>() {
 
         inner class ProgramViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             val tvProgramName: TextView = itemView.findViewById(R.id.tv_program_name)
             val tvProgramStatus: TextView = itemView.findViewById(R.id.tv_program_status)
+            val tvFranchiseName: TextView = itemView.findViewById(R.id.tv_franchise_name)
+            val tvProgramCreatedAt: TextView = itemView.findViewById(R.id.tv_program_created_at)
             val btnUpdate: Button = itemView.findViewById(R.id.btn_update)
             val btnDelete: Button = itemView.findViewById(R.id.btn_delete)
         }
@@ -209,12 +288,19 @@ class ProgramListActivity : AppCompatActivity() {
             val program = programs[position]
             holder.tvProgramName.text = program.pgName
             holder.tvProgramStatus.text = "Status: ${program.pgStatus}"
+            holder.tvFranchiseName.text = "Franchise: ${program.frName ?: "N/A"}" // Use N/A if null
+            holder.tvProgramCreatedAt.text = "Created: ${program.programCreatedAt ?: "N/A"}" // Use N/A if null
 
+
+            // Set color based on status
             if (program.pgStatus == "Active") {
                 holder.tvProgramStatus.setTextColor(ContextCompat.getColor(holder.itemView.context, android.R.color.holo_green_dark))
+                holder.btnDelete.setBackgroundColor(ContextCompat.getColor(holder.itemView.context, android.R.color.holo_red_light)) // Red for deactivation
             } else {
                 holder.tvProgramStatus.setTextColor(ContextCompat.getColor(holder.itemView.context, android.R.color.holo_red_dark))
+                holder.btnDelete.setBackgroundColor(ContextCompat.getColor(holder.itemView.context, android.R.color.darker_gray)) // Grey out if already inactive
             }
+            holder.btnDelete.text = "Delete" // Keep button text consistently "Delete"
 
             holder.btnUpdate.setOnClickListener {
                 onUpdateClick(program)

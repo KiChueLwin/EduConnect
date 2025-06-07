@@ -1,7 +1,7 @@
 package com.example.communicationbook
 
 import android.app.Activity
-import android.content.Intent // Import Intent
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
@@ -228,6 +228,7 @@ class AddSchoolActivity : AppCompatActivity() {
             }
         }
     }
+
 
     private fun clearErrorMessages() {
         binding.tilSchoolId.error = null
