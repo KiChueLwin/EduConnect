@@ -28,13 +28,13 @@ class AddFranchiseActivity : AppCompatActivity() {
     private lateinit var etFranchiseGmail: TextInputEditText
     private lateinit var actFranchiseStatus: AutoCompleteTextView
     private lateinit var btnAddFranchise: Button
-    private lateinit var btnViewFranchiseList: Button // New button declaration
+    private lateinit var btnViewFranchiseList: Button
     private lateinit var ivBack: ImageView
     private lateinit var tvToolbarTitle: TextView
 
     private val apiService = ApiService.create()
-    private var adminId: String? = null // To pass adminID to the request
-    private var schoolId: String? = null // To pass schID to the request
+    private var adminId: String? = null
+    private var schoolId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,16 +62,17 @@ class AddFranchiseActivity : AppCompatActivity() {
         etFranchiseGmail = findViewById(R.id.et_franchise_gmail)
         actFranchiseStatus = findViewById(R.id.act_franchise_status)
         btnAddFranchise = findViewById(R.id.btn_add_franchise)
-        btnViewFranchiseList = findViewById(R.id.btn_view_franchise_list) // Initialize new button
+        btnViewFranchiseList = findViewById(R.id.btn_view_franchise_list)
 
         tvToolbarTitle.text = "Add New Franchise"
 
         // Set up status dropdown
-        val statusOptions = arrayOf("Active", "Inactive") // You can customize these
+        val statusOptions = arrayOf("Active", "Inactive")
         val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, statusOptions)
         actFranchiseStatus.setAdapter(adapter)
 
         ivBack.setOnClickListener {
+            // This goes back to the previous activity on the stack, which might be AdminDashboardActivity
             onBackPressedDispatcher.onBackPressed()
         }
 
@@ -121,8 +122,25 @@ class AddFranchiseActivity : AppCompatActivity() {
                         if (apiResponse != null && apiResponse.status == "success") {
                             Toast.makeText(this@AddFranchiseActivity, apiResponse.message, Toast.LENGTH_LONG).show()
                             Log.d("AddFranchiseActivity", "Franchise added successfully: ${apiResponse.message}")
-                            // Optionally clear fields or navigate back
-                            // finish()
+
+                            // --- ADD THIS NAVIGATION LOGIC HERE ---
+                            // 1. Finish the current AddFranchiseActivity
+                            finish()
+                            // 2. Start AdminDashboardActivity
+                            val intent = Intent(this@AddFranchiseActivity, AdminDashboardActivity::class.java).apply {
+                                // Optionally, pass back any data to the dashboard if needed
+                                // e.g., putExtra("franchise_added", true)
+                                // If AdminDashboardActivity needs admin_id/school_id, pass them back
+                                putExtra("admin_id", adminId)
+                                putExtra("school_id", schoolId)
+                                // Flags to clear the back stack if AdminDashboardActivity should be the only activity
+                                // on the stack, preventing users from going back to AddFranchiseActivity with back button.
+                                // Use these flags if AdminDashboardActivity is intended as a 'home' screen.
+                                // addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(intent)
+                            // --- END NAVIGATION LOGIC ---
+
                         } else {
                             val errorMessage = apiResponse?.message ?: "Unknown error"
                             Toast.makeText(this@AddFranchiseActivity, "Failed to add franchise: $errorMessage", Toast.LENGTH_LONG).show()

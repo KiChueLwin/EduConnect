@@ -7,10 +7,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView // Import CardView
+import androidx.cardview.widget.CardView
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.example.communicationbook.databinding.ActivityAdminDashboardBinding // Import the generated binding class
 import com.example.communicationbook.network.ApiService
+import com.google.android.material.bottomnavigation.BottomNavigationView // Import BottomNavigationView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -19,24 +21,8 @@ import java.io.IOException
 
 class AdminDashboardActivity : AppCompatActivity() {
 
-    // Toolbar elements
-    private lateinit var tvSchoolNameToolbar: TextView
-    private lateinit var ivAdminProfileToolbar: ImageView
-
-    // School Details Card elements
-    private lateinit var tvSchoolNameDetails: TextView
-    private lateinit var tvSchoolCreatedDate: TextView
-    private lateinit var ivSchoolLogo: ImageView
-
-    // Count TextView for Franchises (Programs count is managed by XML default/initial state only)
-    private lateinit var tvFranchisesCount: TextView
-    // NEW: TextView for Programs Count
-    private lateinit var tvProgramsCount: TextView
-    // NEW: TextView for Classes Count
-    private lateinit var tvClassesCount: TextView // Declare tvClassesCount
-
-    // NEW: CardView for Classes
-    private lateinit var cardClasses: CardView // Declare cardClasses
+    // Use View Binding for easier access to UI elements
+    private lateinit var binding: ActivityAdminDashboardBinding
 
     private val apiService = ApiService.create()
 
@@ -46,37 +32,40 @@ class AdminDashboardActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_admin_dashboard)
+        // Initialize View Binding
+        binding = ActivityAdminDashboardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        // Initialize Toolbar UI elements by their IDs from XML
-        tvSchoolNameToolbar = findViewById(R.id.tv_school_name_toolbar)
-        ivAdminProfileToolbar = findViewById(R.id.iv_admin_profile_toolbar)
+        // Initialize UI elements using binding
+        // Toolbar elements (already accessed via binding now)
+        // tvSchoolNameToolbar = binding.tvSchoolNameToolbar
+        // ivAdminProfileToolbar = binding.ivAdminProfileToolbar
 
-        // Initialize School Details Card UI elements by their IDs from XML
-        tvSchoolNameDetails = findViewById(R.id.tv_school_name_details)
-        tvSchoolCreatedDate = findViewById(R.id.tv_school_created_date)
-        ivSchoolLogo = findViewById(R.id.iv_school_logo)
+        // School Details Card elements
+        // tvSchoolNameDetails = binding.tvSchoolNameDetails
+        // tvSchoolCreatedDate = binding.tvSchoolCreatedDate
+        // ivSchoolLogo = binding.ivSchoolLogo
 
-        // Initialize count TextViews
-        tvFranchisesCount = findViewById(R.id.tv_franchises_count)
-        tvProgramsCount = findViewById(R.id.tv_programs_count) // Initialize programs count TextView
-        tvClassesCount = findViewById(R.id.tv_classes_count) // Initialize classes count TextView
+        // Count TextViews
+        // tvFranchisesCount = binding.tvFranchisesCount
+        // tvProgramsCount = binding.tvProgramsCount
+        // tvClassesCount = binding.tvClassesCount
 
-        // Initialize CardView for Classes
-        cardClasses = findViewById(R.id.card_classes) // Initialize cardClasses
+        // CardView for Classes
+        // cardClasses = binding.cardClasses // Already initialized via binding
 
         // Get school_id and admin_id from the Intent that started this activity
         schoolId = intent.getStringExtra("school_id")
-        adminId = intent.getStringExtra("admin_id") // Retrieve admin ID
-        val adminName = intent.getStringExtra("name") // Retrieve admin name for logging/future use
+        adminId = intent.getStringExtra("admin_id")
+        val adminName = intent.getStringExtra("name")
 
         Log.d("AdminDashboardActivity", "Logged in Admin Name: $adminName (ID: $adminId), School ID received: $schoolId")
 
         if (schoolId != null && schoolId!!.isNotEmpty()) {
             fetchSchoolDetails(schoolId!!)
-            fetchFranchiseCount(schoolId!!) // Fetch franchise count
-            fetchProgramCount(schoolId!!) // NEW: Fetch program count
-            fetchClassCount(schoolId!!) // NEW: Fetch class count
+            fetchFranchiseCount(schoolId!!)
+            fetchProgramCount(schoolId!!)
+            fetchClassCount(schoolId!!)
         } else {
             Toast.makeText(this, "School ID not found for admin. Please log in again.", Toast.LENGTH_LONG).show()
             Log.e("AdminDashboardActivity", "School ID is null or empty from Intent extras. Cannot fetch school details.")
@@ -85,7 +74,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
 
         // --- Profile Icon Click Listener ---
-        ivAdminProfileToolbar.setOnClickListener {
+        binding.ivAdminProfileToolbar.setOnClickListener {
             if (adminId != null) {
                 val intent = Intent(this, AdminProfileActivity::class.java).apply {
                     putExtra("admin_id", adminId)
@@ -98,7 +87,7 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
         // --- END Profile Icon ---
 
-        findViewById<ImageView>(R.id.iv_add_program).setOnClickListener {
+        binding.ivAddProgram.setOnClickListener { // Use binding directly
             Log.d("AdminDashboardActivity", "Add Program button clicked.")
             if (schoolId != null && adminId != null) {
                 Log.d("AdminDashboardActivity", "School ID: $schoolId, Admin ID: $adminId. Launching AddProgramActivity.")
@@ -115,10 +104,9 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
 
         // Add Franchise click listener
-        findViewById<ImageView>(R.id.iv_add_franchise).setOnClickListener {
+        binding.ivAddFranchise.setOnClickListener { // Use binding directly
             if (schoolId != null && adminId != null) {
                 val intent = Intent(this, AddFranchiseActivity::class.java).apply {
-                    // Pass schoolId and adminId to the AddFranchiseActivity
                     putExtra("school_id", schoolId)
                     putExtra("admin_id", adminId)
                 }
@@ -129,8 +117,8 @@ class AdminDashboardActivity : AppCompatActivity() {
             }
         }
 
-        // NEW: Add click listener for the "Classes" CardView
-        cardClasses.setOnClickListener {
+        // Add click listener for the "Classes" CardView
+        binding.cardClasses.setOnClickListener { // Use binding directly
             Log.d("AdminDashboardActivity", "Classes CardView clicked.")
             if (schoolId != null && adminId != null) {
                 val intent = Intent(this, AddClassActivity::class.java).apply {
@@ -143,8 +131,8 @@ class AdminDashboardActivity : AppCompatActivity() {
                 Log.e("AdminDashboardActivity", "Attempted to open AddClassActivity without schoolId ($schoolId) or adminId ($adminId).")
             }
         }
-        // NEW: Add click listener for the "Add Class" ImageView
-        findViewById<ImageView>(R.id.iv_add_class).setOnClickListener {
+        // Add click listener for the "Add Class" ImageView
+        binding.ivAddClass.setOnClickListener { // Use binding directly
             Log.d("AdminDashboardActivity", "Add Class button clicked.")
             if (schoolId != null && adminId != null) {
                 val intent = Intent(this, AddClassActivity::class.java).apply {
@@ -157,6 +145,13 @@ class AdminDashboardActivity : AppCompatActivity() {
                 Log.e("AdminDashboardActivity", "Attempted to open AddClassActivity via ImageView without schoolId ($schoolId) or adminId ($adminId).")
             }
         }
+
+        // --- Bottom Navigation Bar Setup ---
+        setupBottomNavigationView()
+
+        // Initially select the Home tab (which is your current dashboard content)
+        // This ensures the correct item is highlighted when the activity starts.
+        binding.bottomNavigation.selectedItemId = R.id.nav_home
     }
 
     override fun onResume() {
@@ -164,8 +159,8 @@ class AdminDashboardActivity : AppCompatActivity() {
         // Refresh counts when returning to the dashboard
         schoolId?.let {
             fetchFranchiseCount(it)
-            fetchProgramCount(it) // NEW: Refresh program count
-            fetchClassCount(it) // NEW: Refresh class count
+            fetchProgramCount(it)
+            fetchClassCount(it)
         }
         // You might also want to refresh school details if they can be updated elsewhere
         // schoolId?.let {
@@ -173,11 +168,51 @@ class AdminDashboardActivity : AppCompatActivity() {
         // }
     }
 
+    private fun setupBottomNavigationView() {
+        binding.bottomNavigation.setOnNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+                    // This is the current AdminDashboardActivity.
+                    // Show the content of the "Home" view (your existing dashboard layout).
+                    binding.homeContentScrollview.visibility = android.view.View.VISIBLE
+                    // You might want to ensure other fragment containers are hidden if you had them
+                    // Or, if you fully convert to fragments, you'd load the HomeFragment here.
+                    binding.tvSchoolNameToolbar.text = "Admin Dashboard" // Or fetch dynamic name
+                    true
+                }
+                R.id.nav_account -> {
+                    val intent = Intent(this, AccountDashboardActivity::class.java).apply {
+                        putExtra("admin_id", adminId)
+                        putExtra("school_id", schoolId)
+                    }
+                    startActivity(intent)
+                    true
+                }
+                R.id.nav_post -> {
+                    // Navigate to Admin Post management (e.g., announcements, events)
+                    Toast.makeText(this, "Post Clicked!", Toast.LENGTH_SHORT).show()
+                    // You will need to create a new activity for managing posts, e.g., AdminPostActivity
+                    val intent = Intent(this, AddFranchiseActivity::class.java).apply { // Assuming AdminPostActivity exists
+                        putExtra("school_id", schoolId)
+                        putExtra("admin_id", adminId)
+                    }
+                    startActivity(intent)
+                    // If using Fragments:
+                    // supportFragmentManager.beginTransaction().replace(R.id.fragment_container, PostFragment()).commit()
+                    // binding.homeContentScrollview.visibility = android.view.View.GONE // Hide original content if using fragments
+                    false // Return false as we are starting a new activity
+                }
+                else -> false
+            }
+        }
+    }
+
+
     private fun fetchSchoolDetails(schoolId: String) {
-        lifecycleScope.launch(Dispatchers.IO) { // Using lifecycleScope for better lifecycle management
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 Log.d("AdminDashboardActivity", "Fetching school details for schID: $schoolId using getSchoolDetailsById...")
-                val response = apiService.getSchoolDetailsById(schoolId) // Calling getSchoolDetailsById
+                val response = apiService.getSchoolDetailsById(schoolId)
 
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
@@ -185,21 +220,18 @@ class AdminDashboardActivity : AppCompatActivity() {
                         if (schoolDetailsResponse != null && schoolDetailsResponse.status == "success") {
                             val school = schoolDetailsResponse.school
                             if (school != null) {
-                                // Update toolbar school name TextView
-                                tvSchoolNameToolbar.text = school.name
-                                // Update details card TextViews with fetched data
-                                tvSchoolNameDetails.text = school.name
-                                tvSchoolCreatedDate.text = "Created: ${school.createDate ?: "N/A"}"
+                                binding.tvSchoolNameToolbar.text = school.name
+                                binding.tvSchoolNameDetails.text = school.name
+                                binding.tvSchoolCreatedDate.text = "Created: ${school.createDate ?: "N/A"}"
 
-                                // Load school logo using Glide
                                 if (!school.logoUrl.isNullOrEmpty()) {
                                     Glide.with(this@AdminDashboardActivity)
                                         .load(school.logoUrl)
-                                        .placeholder(R.drawable.ic_image_placeholder) // Ensure this drawable exists
-                                        .error(R.drawable.ic_error) // Ensure this drawable exists
-                                        .into(ivSchoolLogo)
+                                        .placeholder(R.drawable.ic_image_placeholder)
+                                        .error(R.drawable.ic_error)
+                                        .into(binding.ivSchoolLogo)
                                 } else {
-                                    ivSchoolLogo.setImageResource(R.drawable.ic_image_placeholder)
+                                    binding.ivSchoolLogo.setImageResource(R.drawable.ic_image_placeholder)
                                 }
                                 Log.d("AdminDashboardActivity", "School details loaded successfully for ID: $schoolId")
                             } else {
@@ -241,20 +273,18 @@ class AdminDashboardActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 Log.d("AdminDashboardActivity", "Fetching franchise count for schID: $schoolId...")
-                // Using "Active" as the status filter as per your request
                 val response = apiService.getFranchisesBySchoolAndStatus(schoolId, "Active")
 
                 withContext(Dispatchers.Main) {
                     if (response.isSuccessful) {
                         val franchiseListResponse = response.body()
                         if (franchiseListResponse != null && franchiseListResponse.status == "success") {
-                            // Check if franchises list is not null, then get its size, otherwise 0
                             val count = franchiseListResponse.franchises?.size ?: 0
-                            tvFranchisesCount.text = count.toString()
+                            binding.tvFranchisesCount.text = count.toString()
                             Log.d("AdminDashboardActivity", "Franchise count loaded: $count for School ID: $schoolId")
                         } else {
                             val errorMessage = franchiseListResponse?.message ?: "Unknown error"
-                            tvFranchisesCount.text = "0" // Set to 0 on API error/no data status
+                            binding.tvFranchisesCount.text = "0"
                             Toast.makeText(this@AdminDashboardActivity, "Failed to load franchise count: $errorMessage", Toast.LENGTH_SHORT).show()
                             Log.e("AdminDashboardActivity", "API returned status error for franchises: ${franchiseListResponse?.status}, Message: $errorMessage")
                         }
@@ -265,20 +295,20 @@ class AdminDashboardActivity : AppCompatActivity() {
                         } catch (e: Exception) {
                             "Error parsing error body."
                         }
-                        tvFranchisesCount.text = "!" // Indicate error state
+                        binding.tvFranchisesCount.text = "!"
                         Toast.makeText(this@AdminDashboardActivity, "Franchise count API failed. Code: ${response.code()} - $serverMessage", Toast.LENGTH_SHORT).show()
                         Log.e("AdminDashboardActivity", "Franchise count API call failed. Code: ${response.code()} - $serverMessage")
                     }
                 }
             } catch (e: IOException) {
                 withContext(Dispatchers.Main) {
-                    tvFranchisesCount.text = "!" // Indicate network error
+                    binding.tvFranchisesCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "Network error fetching franchise count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Network error fetching franchise count: ${e.message}", e)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    tvFranchisesCount.text = "!" // Indicate unexpected error
+                    binding.tvFranchisesCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting franchise count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Unexpected error getting franchise count: ${e.message}", e)
                 }
@@ -286,7 +316,6 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
     }
 
-    // NEW: Function to fetch Program Count
     private fun fetchProgramCount(schoolId: String) {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -297,12 +326,12 @@ class AdminDashboardActivity : AppCompatActivity() {
                     if (response.isSuccessful) {
                         val programCountResponse = response.body()
                         if (programCountResponse != null && programCountResponse.status == "success") {
-                            val count = programCountResponse.count // Assuming the response returns a 'count' field
-                            tvProgramsCount.text = count.toString()
+                            val count = programCountResponse.count
+                            binding.tvProgramsCount.text = count.toString()
                             Log.d("AdminDashboardActivity", "Program count loaded: $count for School ID: $schoolId")
                         } else {
                             val errorMessage = programCountResponse?.message ?: "Unknown error"
-                            tvProgramsCount.text = "0"
+                            binding.tvProgramsCount.text = "0"
                             Toast.makeText(this@AdminDashboardActivity, "Failed to load program count: $errorMessage", Toast.LENGTH_SHORT).show()
                             Log.e("AdminDashboardActivity", "API returned status error for programs: ${programCountResponse?.status}, Message: $errorMessage")
                         }
@@ -313,20 +342,20 @@ class AdminDashboardActivity : AppCompatActivity() {
                         } catch (e: Exception) {
                             "Error parsing error body."
                         }
-                        tvProgramsCount.text = "!"
+                        binding.tvProgramsCount.text = "!"
                         Toast.makeText(this@AdminDashboardActivity, "Program count API failed. Code: ${response.code()} - $serverMessage", Toast.LENGTH_SHORT).show()
                         Log.e("AdminDashboardActivity", "Program count API call failed. Code: ${response.code()} - $serverMessage")
                     }
                 }
             } catch (e: IOException) {
                 withContext(Dispatchers.Main) {
-                    tvProgramsCount.text = "!"
+                    binding.tvProgramsCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "Network error fetching program count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Network error fetching program count: ${e.message}", e)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    tvProgramsCount.text = "!"
+                    binding.tvProgramsCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting program count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Unexpected error getting program count: ${e.message}", e)
                 }
@@ -334,15 +363,10 @@ class AdminDashboardActivity : AppCompatActivity() {
         }
     }
 
-    // NEW: Function to fetch Class Count (You will need a new API endpoint for this)
     private fun fetchClassCount(schoolId: String) {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 Log.d("AdminDashboardActivity", "Fetching class count for schID: $schoolId...")
-                // You will need to implement a new API endpoint in your PHP backend
-                // for fetching the class count by school ID.
-                // Let's assume you'll create `get_class_count_by_school.php` and a corresponding
-                // method `getClassCountBySchool` in `ApiService`.
                 val response = apiService.getClassCountBySchool(schoolId)
 
                 withContext(Dispatchers.Main) {
@@ -350,11 +374,11 @@ class AdminDashboardActivity : AppCompatActivity() {
                         val classCountResponse = response.body()
                         if (classCountResponse != null && classCountResponse.status == "success") {
                             val count = classCountResponse.count
-                            tvClassesCount.text = count.toString()
+                            binding.tvClassesCount.text = count.toString()
                             Log.d("AdminDashboardActivity", "Class count loaded: $count for School ID: $schoolId")
                         } else {
                             val errorMessage = classCountResponse?.message ?: "Unknown error"
-                            tvClassesCount.text = "0"
+                            binding.tvClassesCount.text = "0"
                             Toast.makeText(this@AdminDashboardActivity, "Failed to load class count: $errorMessage", Toast.LENGTH_SHORT).show()
                             Log.e("AdminDashboardActivity", "API returned status error for classes: ${classCountResponse?.status}, Message: $errorMessage")
                         }
@@ -365,20 +389,20 @@ class AdminDashboardActivity : AppCompatActivity() {
                         } catch (e: Exception) {
                             "Error parsing error body."
                         }
-                        tvClassesCount.text = "!"
+                        binding.tvClassesCount.text = "!"
                         Toast.makeText(this@AdminDashboardActivity, "Class count API failed. Code: ${response.code()} - $serverMessage", Toast.LENGTH_SHORT).show()
                         Log.e("AdminDashboardActivity", "Class count API call failed. Code: ${response.code()} - $serverMessage")
                     }
                 }
             } catch (e: IOException) {
                 withContext(Dispatchers.Main) {
-                    tvClassesCount.text = "!"
+                    binding.tvClassesCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "Network error fetching class count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Network error fetching class count: ${e.message}", e)
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    tvClassesCount.text = "!"
+                    binding.tvClassesCount.text = "!"
                     Toast.makeText(this@AdminDashboardActivity, "An unexpected error occurred getting class count: ${e.message}", Toast.LENGTH_SHORT).show()
                     Log.e("AdminDashboardActivity", "Unexpected error getting class count: ${e.message}", e)
                 }

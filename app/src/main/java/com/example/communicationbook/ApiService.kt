@@ -181,6 +181,16 @@ interface ApiService {
     @POST("update_class.php")
     suspend fun updateClass(@Body request: UpdateClassRequest): Response<UpdateClassResponse>
 
+    @Multipart
+    @POST("add_teacher.php")
+    suspend fun addTeacher(
+        @Part("trName") trName: String,
+        @Part("trPosition") trPosition: String,
+        @Part("trMail") trMail: String,
+        @Part("trPassword") trPassword: String,
+        @Part("trStatus") trStatus: String,
+        @Part trProfile: MultipartBody.Part? // Optional image part
+    ): Response<AddTeacherResponse>
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
@@ -520,4 +530,11 @@ data class UpdateClassRequest(
 data class UpdateClassResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String
+)
+
+data class AddTeacherResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("trID") val trID: String? = null,
+    @SerializedName("profile_url") val profileUrl: String? = null
 )
