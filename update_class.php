@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Prepare and execute the UPDATE statement
-    // Ensure the column names (clName, clStatus, pgID) match your 'class' table
+    
     $stmt = $conn->prepare("UPDATE class SET clName = ?, clStatus = ?, pgID = ? WHERE clID = ?");
     if ($stmt === false) {
         $response['status'] = "error";

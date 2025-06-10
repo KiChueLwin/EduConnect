@@ -5,7 +5,7 @@ error_reporting(E_ALL); // For debugging: report all errors
 
 include 'db_connect.php'; 
 
-// Create connection
+
 $conn = new mysqli($servername, $username, $password, $dbname);
 
 // Check connection
@@ -15,9 +15,9 @@ if ($conn->connect_error) {
 }
 
 // --- Receive Data from Android ---
-// Get the raw POST data (JSON body)
+
 $json = file_get_contents('php://input');
-$data = json_decode($json, true); // Decode JSON into an associative array
+$data = json_decode($json, true); 
 
 // Check if JSON decoding was successful
 if ($data === null) {
@@ -109,7 +109,7 @@ if (!empty($schLogoBase64)) {
 }
 
 
-// Column names adjusted to match your 'school' table: schID, schName, schStatus, schCreateDate, schColor, schLogo
+
 $sql = "INSERT INTO school (schID, schName, schStatus, schCreateDate, schColor, schLogo)
          VALUES (?, ?, ?, ?, ?, ?)";
 

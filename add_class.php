@@ -1,7 +1,7 @@
 <?php
 
 header("Content-Type: application/json");
-include 'db_connect.php'; // Make sure this path is correct
+include 'db_connect.php'; 
 
 $response = array();
 
@@ -30,19 +30,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Generate a new unique clID (e.g., CL000001)
-    // Similar to how you generate pgID in add_program.php
+    
     $sql_last_id = "SELECT clID FROM class ORDER BY clID DESC LIMIT 1";
     $result_last_id = $conn->query($sql_last_id);
     $last_id_num = 0;
     if ($result_last_id && $result_last_id->num_rows > 0) {
         $row = $result_last_id->fetch_assoc();
-        // Assuming clID format is CL followed by numbers, e.g., CL000001
+        
         $last_id_num = (int) substr($row['clID'], 2);
     }
     $new_cl_id = "CL" . str_pad($last_id_num + 1, 6, '0', STR_PAD_LEFT);
 
     // Prepare and execute the INSERT statement
-    // Ensure the column names (clID, clName, clStatus, pgID) match your 'class' table exactly
+    
     $stmt = $conn->prepare("INSERT INTO class (clID, clName, clStatus, pgID) VALUES (?, ?, ?, ?)");
     if ($stmt === false) {
         $response['status'] = "error";
