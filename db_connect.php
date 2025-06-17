@@ -1,24 +1,38 @@
 <?php
 
-$servername = "localhost"; 
-$username = "root"; 
-$password = ""; 
+$servername = "localhost";
+$username = "root";
+$password = "";
 $dbname = "communicationbook"; 
+
 
 $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
 
-// Create connection
+
 $conn = new mysqli($servername, $username, $password, $dbname);
 
-// Check connection
+
 if ($conn->connect_error) {
     
-    error_log("Database Connection failed: " . $conn->connect_error);
-    // Return a JSON error to the client 
+    error_log("Database Connection Failed: " . $conn->connect_error);
+
+    
     header('Content-Type: application/json');
-    die(json_encode(["success" => false, "message" => "Database connection error on server."]));
+    echo json_encode(["status" => "error", "message" => "Database connection error on server."]);
+    exit(); 
 }
 
 
-header('Content-Type: application/json');
+if (!$conn->set_charset("utf8mb4")) {
+    error_log("Failed to set charset to utf8mb4: " . $conn->error);
+    if (!$conn->set_charset("utf8")) {
+        error_log("Failed to set charset to utf8: " . $conn->error);
+    }
+}
+
+
+error_log("DB Connection established. Charset: " . $conn->character_set_name() . ", Server Info: " . $conn->server_info);
+
+
+
 ?>
