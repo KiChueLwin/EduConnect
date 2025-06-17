@@ -6,32 +6,32 @@ import android.util.Log
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.communicationbook.databinding.ActivityAccountDashboardBinding // Import the generated binding class
+import com.example.communicationbook.databinding.ActivityAccountDashboardBinding
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.bottomnavigation.BottomNavigationView // Import BottomNavigationView
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.card.MaterialCardView
 
 class AccountDashboardActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityAccountDashboardBinding // Declared
+    private lateinit var binding: ActivityAccountDashboardBinding
 
-    // Toolbar elements (can be accessed via binding now, but your current setup is also fine)
+
     private lateinit var toolbarAccountDashboard: MaterialToolbar
     private lateinit var tvToolbarTitle: TextView
 
-    // Card elements (can be accessed via binding now)
+
     private lateinit var cardAddTeacher: MaterialCardView
     private lateinit var cardAddParent: MaterialCardView
     private lateinit var cardAddStudent: MaterialCardView
 
-    // Bottom Navigation View (can be accessed via binding now)
+
     private lateinit var bottomNavigationView: BottomNavigationView
 
-    // Data passed from previous activity
+
     private var adminId: String? = null
     private var schoolId: String? = null
 
-    // Constants for Intent extras to tell AdminDashboardActivity which tab to select
+
     companion object {
         const val EXTRA_SELECTED_TAB = "selected_tab"
         const val TAB_HOME = "tab_home"
@@ -41,16 +41,17 @@ class AccountDashboardActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 1. Initialize View Binding
+
         binding = ActivityAccountDashboardBinding.inflate(layoutInflater)
-        // 2. Set the content view using the binding's root view
+
         setContentView(binding.root)
 
-        // Retrieve adminId and schoolId from intent
+
+
         adminId = intent.getStringExtra("admin_id")
         schoolId = intent.getStringExtra("school_id")
 
-        // Basic validation for received IDs
+        // Basic validation for IDs
         if (adminId == null || schoolId == null) {
             Toast.makeText(this, "Admin ID or School ID not found. Cannot manage accounts.", Toast.LENGTH_LONG).show()
             Log.e("AccountDashboard", "Admin ID or School ID is null. Finishing activity.")
@@ -60,28 +61,27 @@ class AccountDashboardActivity : AppCompatActivity() {
 
         Log.d("AccountDashboard", "Received Admin ID: $adminId, School ID: $schoolId")
 
-        // Initialize UI elements using binding where possible (recommended practice)
-        // If you've been using findViewById, you can transition to binding.
-        // For now, I'll keep your findViewById for elements you declared as lateinit var,
-        // but it's cleaner to use binding.elementId directly if it's convenient.
 
-        toolbarAccountDashboard = binding.toolbarAccountDashboard // Using binding
-        tvToolbarTitle = binding.tvTitleToolbar                   // Using binding
-        cardAddTeacher = binding.cardAddTeacher                   // Using binding
-        cardAddParent = binding.cardAddParent                     // Using binding
-        cardAddStudent = binding.cardAddStudent                   // Using binding
-        bottomNavigationView = binding.bottomNavigation           // Using binding
+        toolbarAccountDashboard = binding.toolbarAccountDashboard
+        tvToolbarTitle = binding.tvTitleToolbar
+        cardAddTeacher = binding.cardAddTeacher
+        cardAddParent = binding.cardAddParent
+        cardAddStudent = binding.cardAddStudent
+        bottomNavigationView = binding.bottomNavigation
 
-        // Set the custom title for the toolbar
+
         tvToolbarTitle.text = "Account Dashboard"
 
-        // Set up back button using the MaterialToolbar's navigation icon listener
+
         toolbarAccountDashboard.setNavigationOnClickListener {
-            onBackPressedDispatcher.onBackPressed() // Standard back navigation
+            // When the back button is pressed, navigate back to AdminDashboardActivity
+
+            // Here, we'll assume it should return to the home tab of the admin dashboard.
+            navigateToAdminDashboard(TAB_HOME)
         }
 
-        // --- Set up BottomNavigationView listener ---
-        binding.bottomNavigation.setOnItemSelectedListener { item -> // Using binding correctly now
+
+        binding.bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {
                     Toast.makeText(this, "Navigating to Home Dashboard", Toast.LENGTH_SHORT).show()
@@ -89,36 +89,39 @@ class AccountDashboardActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_account -> {
-                    // Already on Account Dashboard, just confirm selection or do nothing
+
                     Toast.makeText(this, "You are already on the Account Dashboard", Toast.LENGTH_SHORT).show()
-                    true // Keep this item selected
+                    true
                 }
                 R.id.nav_post -> {
                     Toast.makeText(this, "Navigating to Admin Post management", Toast.LENGTH_SHORT).show()
                     // TODO: Create AdminPostActivity and uncomment this:
-                    // val intent = Intent(this, AdminPostActivity::class.java).apply {
-                    //     putExtra("school_id", schoolId)
-                    //     putExtra("admin_id", adminId)
-                    // }
-                    // startActivity(intent)
-                    true // Returning true for this tab to be selected, assuming it's a primary nav item
+                    val intent = Intent(this, AdminProfileActivity::class.java).apply { // Assuming AdminPostActivity exists
+                        putExtra("school_id", schoolId)
+                        putExtra("admin_id", adminId)
+                    }
+                    startActivity(intent)
+                    finish()
+                    true
                 }
                 else -> false
             }
         }
 
-        // Set the 'Account' tab as selected when this activity is opened
-        bottomNavigationView.selectedItemId = R.id.nav_account // Using the initialized bottomNavigationView
+
+        bottomNavigationView.selectedItemId = R.id.nav_account
 
 
         cardAddTeacher.setOnClickListener {
             Toast.makeText(this, "Navigating to Add Teacher Account...", Toast.LENGTH_SHORT).show()
-            // TODO: Create AddTeacherActivity and uncomment this:
-            val intent = Intent(this, AddTeacherActivity::class.java).apply { // <--- CHANGE THIS LINE
+            val intent = Intent(this, AddTeacherActivity::class.java).apply {
                 putExtra("admin_id", adminId)
                 putExtra("school_id", schoolId)
             }
             startActivity(intent)
+
+
+            // finish()
         }
 
         cardAddParent.setOnClickListener {
@@ -129,6 +132,8 @@ class AccountDashboardActivity : AppCompatActivity() {
             //     putExtra("school_id", schoolId)
             // }
             // startActivity(intent)
+            // You might want to finish this activity here as well.
+            // finish()
         }
 
         cardAddStudent.setOnClickListener {
@@ -139,11 +144,14 @@ class AccountDashboardActivity : AppCompatActivity() {
             //     putExtra("school_id", schoolId)
             // }
             // startActivity(intent)
+            // You might want to finish this activity here as well.
+            // finish()
         }
     }
 
     /**
      * Navigates back to AdminDashboardActivity and tells it which tab to select.
+     * This helper function ensures consistent navigation to the main dashboard.
      */
     private fun navigateToAdminDashboard(selectedTab: String) {
         val intent = Intent(this, AdminDashboardActivity::class.java).apply {

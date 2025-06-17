@@ -31,7 +31,7 @@ class AddTeacherActivity : AppCompatActivity() {
     private var schoolId: String? = null
     private var selectedImageUri: Uri? = null
 
-    private val TAG = "AddTeacherActivity" // Tag for logging
+    private val TAG = "AddTeacherActivity"
 
     // ActivityResultLauncher for picking an image from the gallery
     private val pickImageLauncher: ActivityResultLauncher<Intent> =
@@ -81,14 +81,22 @@ class AddTeacherActivity : AppCompatActivity() {
         }
         binding.tvToolbarTitle.text = "Add New Teacher" // Set title for this activity
 
-        // Set up the Select Photo button click listener
+
         binding.btnSelectPhoto.setOnClickListener {
             openImageChooser()
         }
 
-        // Set up the Add Teacher button click listener
+
         binding.btnAddTeacher.setOnClickListener {
             addTeacher()
+        }
+
+        binding.btnViewTeacherList.setOnClickListener {
+            val intent = Intent(this, TeacherListActivity::class.java).apply {
+                putExtra("school_id", schoolId)
+                putExtra("admin_id", adminId)
+            }
+            startActivity(intent)
         }
     }
 
@@ -109,12 +117,23 @@ class AddTeacherActivity : AppCompatActivity() {
         val teacherPosition = binding.etTeacherPosition.text.toString().trim()
         val teacherEmail = binding.etTeacherEmail.text.toString().trim()
         val teacherPassword = binding.etTeacherPassword.text.toString().trim()
-        val teacherStatus = "Active" // Default status for new teachers, adjust if you have a spinner
+        val teacherStatus = "Active"
+        val schoolId = intent.getStringExtra("school_id")
 
-        // --- NEW DEBUG LOGS HERE ---
+
+        if (schoolId == null) {
+            Toast.makeText(this, "School ID is missing. Cannot add teacher.", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        if (teacherName.isEmpty() || teacherPosition.isEmpty() || teacherEmail.isEmpty() || teacherPassword.isEmpty() || schoolId.isNullOrEmpty()) {
+            Toast.makeText(this, "Please fill all required fields, including School ID.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // DEBUG LOGS (keep these for now if you're still debugging other issues, otherwise you can remove them)
         Log.d(TAG, "DEBUG (Client): teacherEmail (trimmed) before API call: '${teacherEmail}'")
         Log.d(TAG, "DEBUG (Client): teacherEmail length (trimmed) before API call: ${teacherEmail.length}")
-        // --- END NEW DEBUG LOGS ---
 
         // Basic validation for required fields
         if (teacherName.isEmpty() || teacherPosition.isEmpty() || teacherEmail.isEmpty() || teacherPassword.isEmpty()) {
@@ -164,6 +183,7 @@ class AddTeacherActivity : AppCompatActivity() {
                     trMail = teacherEmail,
                     trPassword = teacherPassword,
                     trStatus = teacherStatus,
+                    schID = schoolId,
                     trProfile = profileImagePart
                 )
 
@@ -173,15 +193,16 @@ class AddTeacherActivity : AppCompatActivity() {
                         if (apiResponse != null && apiResponse.status == "success") {
                             Toast.makeText(this@AddTeacherActivity, apiResponse.message, Toast.LENGTH_LONG).show()
                             Log.d(TAG, "Teacher '${teacherName}' added successfully. New ID: ${apiResponse.trID}")
-                            // Clear input fields on success
-                            binding.etTeacherName.text?.clear()
-                            binding.etTeacherPosition.text?.clear()
-                            binding.etTeacherEmail.text?.clear()
-                            binding.etTeacherPassword.text?.clear()
-                            selectedImageUri = null // Clear selected image URI
-                            binding.ivProfilePhoto.setImageResource(R.drawable.ic_image_placeholder) // Reset image preview
-                            // Optionally, navigate back or finish activity
-                            // finish()
+
+                            // --- NAVIGATION CHANGE HERE ---
+                            // Create an Intent to go back to the AccountDashboardActivity
+                            val intent = Intent(this@AddTeacherActivity, AccountDashboardActivity::class.java)
+                            // You might want to pass data back if needed, e.g., if dashboard needs to refresh
+                            // intent.putExtra("refresh_teachers", true)
+                            startActivity(intent)
+                            finish() // Finish this activity so the user can't come back to it with the back button
+                            // --- END NAVIGATION CHANGE ---
+
                         } else {
                             val message = apiResponse?.message ?: "Unknown error adding teacher."
                             Toast.makeText(this@AddTeacherActivity, "Failed to add teacher: $message", Toast.LENGTH_LONG).show()

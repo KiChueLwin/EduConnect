@@ -31,7 +31,7 @@ class AddClassActivity : AppCompatActivity() {
     private lateinit var spinnerClassStatus: Spinner
     private lateinit var spinnerProgram: Spinner
     private lateinit var btnAddClass: Button
-    private lateinit var btnViewClassList: Button // This button
+    private lateinit var btnViewClassList: Button
 
     private val apiService = ApiService.create()
     private var adminId: String? = null
@@ -86,7 +86,7 @@ class AddClassActivity : AppCompatActivity() {
         // Fetch programs when activity starts
         fetchPrograms()
 
-        // Setup Program Spinner selection listener
+
         spinnerProgram.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (position > 0) { // Avoid selecting "Select Program" if it's the first item

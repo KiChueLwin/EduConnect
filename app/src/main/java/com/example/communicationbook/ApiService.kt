@@ -173,7 +173,7 @@ interface ApiService {
     @GET("get_class_details.php")
     suspend fun getClassDetailsById(@Query("clID") clID: String): Response<ClassDetailsResponse>
 
-    // New endpoint to update class status (e.g., deactivate)
+    // New endpoint to update class status (deactivate)
     @POST("update_class_status.php")
     suspend fun updateClassStatus(@Body request: ClassStatusUpdateRequest): Response<UpdateClassResponse>
 
@@ -189,8 +189,45 @@ interface ApiService {
         @Part("trMail") trMail: String,
         @Part("trPassword") trPassword: String,
         @Part("trStatus") trStatus: String,
+        @Part("schID") schID: String,
         @Part trProfile: MultipartBody.Part? // Optional image part
     ): Response<AddTeacherResponse>
+
+    @GET("get_teachers.php")
+    suspend fun getTeachers(
+        @Query("schID") schID: String,
+        @Query("trStatus") trStatus: String = "Active"
+
+    ): Response<TeacherListResponse>
+
+    // Endpoint to get details of a single teacher
+    @GET("get_teacher_details.php")
+    suspend fun getTeacherDetails(@Query("trID") trID: String): Response<TeacherDetailsResponse>
+
+    // Endpoint to update teacher status (deactivate/activate)
+    @FormUrlEncoded
+    @POST("update_teacher_status.php")
+    suspend fun updateTeacherStatus(
+        @Field("trID") trID: String,
+        @Field("trStatus") trStatus: String
+    ): Response<ApiResponse>
+
+    // Endpoint to update teacher details (name, position, email, profile)
+    @Multipart
+    @POST("update_teacher.php")
+    suspend fun updateTeacher(
+        @Part("trID") trID: String,
+        @Part("trName") trName: String,
+        @Part("trPosition") trPosition: String,
+        @Part("trMail") trMail: String,
+        @Part("trStatus") trStatus: String, // Ensure status is passed, e.g., keep it "Active"
+        @Part trProfile: MultipartBody.Part? // Optional new profile image
+    ): Response<ApiResponse>
+
+    // --- NEW ENDPOINT FOR TEACHER PASSWORD CHANGE ---
+    @POST("change_teacher_password.php")
+    suspend fun changeTeacherPassword(@Body request: TeacherPasswordChangeRequest): Response<ApiResponse>
+    // --- END NEW ENDPOINT ---
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
@@ -217,7 +254,16 @@ interface ApiService {
     }
 }
 
-// --- Data Classes (no changes needed for existing ones, just ensure they are here or imported) ---
+// --- NEW DATA CLASS FOR TEACHER PASSWORD CHANGE REQUEST ---
+data class TeacherPasswordChangeRequest(
+    @SerializedName("trID") val trID: String,
+    @SerializedName("currentPassword") val currentPassword: String,
+    @SerializedName("newPassword") val newPassword: String
+)
+// --- END NEW DATA CLASS ---
+
+
+// --- Existing Data Classes (provided for completeness, ensure they are in ApiService.kt or imported) ---
 
 // Generic response for simple success/failure messages
 data class ApiResponse(
@@ -328,7 +374,7 @@ data class MainAdminPasswordChangeRequest(
     @SerializedName("new_password") val newPassword: String
 )
 
-// --- Login Specific Data Classes ---
+// --- Login Endpoints ---
 data class LoginRequest(
     @SerializedName("email") val email: String,
     @SerializedName("password") val password: String
@@ -537,4 +583,25 @@ data class AddTeacherResponse(
     @SerializedName("message") val message: String,
     @SerializedName("trID") val trID: String? = null,
     @SerializedName("profile_url") val profileUrl: String? = null
+)
+
+data class Teacher(
+    @SerializedName("trID") val trID: String,
+    @SerializedName("trName") val trName: String,
+    @SerializedName("trPosition") val trPosition: String,
+    @SerializedName("trMail") val trMail: String,
+    @SerializedName("trStatus") val trStatus: String,
+    @SerializedName("trProfile") val trProfileUrl: String?
+)
+
+data class TeacherListResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("teachers") val teachers: List<Teacher>?
+)
+
+data class TeacherDetailsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("teacher") val teacher: Teacher?
 )
