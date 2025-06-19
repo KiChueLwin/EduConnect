@@ -218,7 +218,7 @@ class AccountDashboardActivity : AppCompatActivity() {
 
         startActivity(intent)
 
-        finish() 
+        finish()
 
     }
 
