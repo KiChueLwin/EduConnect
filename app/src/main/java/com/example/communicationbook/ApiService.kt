@@ -27,11 +27,9 @@ interface ApiService {
     @GET("get_schools.php")
     suspend fun getSchools(@Query("query") searchQuery: String? = null): Response<SchoolListResponse>
 
-    // Existing method (keep if used elsewhere)
-    @GET("get_school_details.php")
+    @GET("get_school_details.php") // Keep this if used elsewhere
     suspend fun getSchoolDetails(@Query("school_id") schoolId: String): Response<SchoolDetailsResponse>
 
-    // NEW ENDPOINT: For fetching school details specifically by ID from the new PHP file
     @GET("get_school_details_by_id.php")
     suspend fun getSchoolDetailsById(@Query("schID") schoolId: String): Response<SchoolDetailsResponse>
 
@@ -48,7 +46,7 @@ interface ApiService {
     // --- Admin (Non-Main Admin) Management Endpoints ---
     @GET("get_admins_by_school.php")
     suspend fun getAdminsBySchool(
-        @Query("schID") schID: String, // Corrected to schID to match PHP
+        @Query("schID") schID: String,
         @Query("search_query") searchQuery: String? = null
     ): Response<AdminListResponse>
 
@@ -72,25 +70,20 @@ interface ApiService {
         @Field("status") status: String
     ): Response<ApiResponse>
 
-    // Existing getAdminDetails (keep if used elsewhere for a different purpose)
-    @GET("get_admin_details.php")
+    @GET("get_admin_details.php") // Keep this if used elsewhere
     suspend fun getAdminDetails(@Query("admin_id") adminId: String): Response<AdminDetailsResponse>
 
-    // NEW: Get Admin Profile Endpoint (if it's different from general details)
     @GET("get_admin_profile.php")
     suspend fun getAdminProfile(@Query("admin_id") adminId: String): Response<AdminDetailsResponse>
 
     @POST("update_admin_profile.php")
     suspend fun updateAdminDetails(@Body request: AdminUpdateRequest): Response<ApiResponse>
 
-    // Existing: This is likely for Main Admin interacting with Admin passwords
-    @POST("change_admin_password.php")
+    @POST("change_admin_password.php") // Existing
     suspend fun changeAdminPassword(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
 
-    // NEW: For an Admin changing THEIR OWN password
-    @POST("change_password_by_admin.php") // <--- NEW ENDPOINT for Admin's self-password change
+    @POST("change_password_by_admin.php") // For Admin changing THEIR OWN password
     suspend fun changePasswordForAdmin(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
-
 
     // --- Main Admin Management Endpoints ---
     @GET("get_main_admin_details.php")
@@ -135,7 +128,6 @@ interface ApiService {
     @POST("add_program.php")
     suspend fun addProgram(@Body request: AddProgramRequest): Response<ProgramAddResponse>
 
-
     @POST("add_frapro.php")
     suspend fun addFraPro(@Body request: AddFraProRequest): Response<ApiResponse>
 
@@ -155,8 +147,6 @@ interface ApiService {
         @Body request: ProgramStatusUpdateRequest
     ): Response<ApiResponse>
 
-
-
     @GET("get_program_details_by_id.php")
     suspend fun getProgramDetailsById(@Query("pgID") programId: String): Response<ProgramDetailsResponse>
 
@@ -169,15 +159,12 @@ interface ApiService {
     @GET("get_classes_by_school.php")
     suspend fun getClassesBySchoolId(@Query("schID") schID: String): Response<ClassesResponse>
 
-    // New endpoint to fetch class details by class ID
     @GET("get_class_details.php")
     suspend fun getClassDetailsById(@Query("clID") clID: String): Response<ClassDetailsResponse>
 
-    // New endpoint to update class status (deactivate)
     @POST("update_class_status.php")
     suspend fun updateClassStatus(@Body request: ClassStatusUpdateRequest): Response<UpdateClassResponse>
 
-    // New endpoint to update class details
     @POST("update_class.php")
     suspend fun updateClass(@Body request: UpdateClassRequest): Response<UpdateClassResponse>
 
@@ -190,21 +177,18 @@ interface ApiService {
         @Part("trPassword") trPassword: String,
         @Part("trStatus") trStatus: String,
         @Part("schID") schID: String,
-        @Part trProfile: MultipartBody.Part? // Optional image part
+        @Part trProfile: MultipartBody.Part?
     ): Response<AddTeacherResponse>
 
     @GET("get_teachers.php")
     suspend fun getTeachers(
         @Query("schID") schID: String,
         @Query("trStatus") trStatus: String = "Active"
-
     ): Response<TeacherListResponse>
 
-    // Endpoint to get details of a single teacher
     @GET("get_teacher_details.php")
     suspend fun getTeacherDetails(@Query("trID") trID: String): Response<TeacherDetailsResponse>
 
-    // Endpoint to update teacher status (deactivate/activate)
     @FormUrlEncoded
     @POST("update_teacher_status.php")
     suspend fun updateTeacherStatus(
@@ -212,7 +196,6 @@ interface ApiService {
         @Field("trStatus") trStatus: String
     ): Response<ApiResponse>
 
-    // Endpoint to update teacher details (name, position, email, profile)
     @Multipart
     @POST("update_teacher.php")
     suspend fun updateTeacher(
@@ -220,21 +203,77 @@ interface ApiService {
         @Part("trName") trName: String,
         @Part("trPosition") trPosition: String,
         @Part("trMail") trMail: String,
-        @Part("trStatus") trStatus: String, // Ensure status is passed, e.g., keep it "Active"
-        @Part trProfile: MultipartBody.Part? // Optional new profile image
+        @Part("trStatus") trStatus: String,
+        @Part trProfile: MultipartBody.Part?
     ): Response<ApiResponse>
 
-    // --- NEW ENDPOINT FOR TEACHER PASSWORD CHANGE ---
     @POST("change_teacher_password.php")
     suspend fun changeTeacherPassword(@Body request: TeacherPasswordChangeRequest): Response<ApiResponse>
-    // --- END NEW ENDPOINT ---
+
+    // --- PARENT MANAGEMENT ENDPOINTS ---
+    @Multipart
+    @POST("add_parent.php")
+    suspend fun addParent(
+        @Part("parName") parName: String,
+        @Part("parPhone") parPhone: String,
+        @Part("parNRC") parNRC: String,
+        @Part("parAddress") parAddress: String,
+        @Part("parGmail") parGmail: String, // Corrected to parGmail
+        @Part("parPassword") parPassword: String,
+        @Part("parStatus") parStatus: String,
+        @Part("schID") schID: String,
+        @Part parProfile: MultipartBody.Part?
+    ): Response<AddParentResponse>
+
+    @GET("get_parents.php")
+    suspend fun getParents(
+        @Query("schID") schID: String,
+        @Query("parStatus") parStatus: String = "Active"
+    ): Response<ParentListResponse>
+
+    @GET("get_parent_details.php")
+    suspend fun getParentDetails(@Query("parID") parID: String): Response<ParentDetailsResponse>
+
+    @FormUrlEncoded
+    @POST("update_parent_status.php")
+    suspend fun updateParentStatus(
+        @Field("parID") parID: String,
+        @Field("parStatus") parStatus: String
+    ): Response<ApiResponse>
+
+//    @Multipart
+//    @POST("update_parent.php")
+//    suspend fun updateParent(
+//        @Part("parID") parID: String,
+//        @Part("parName") parName: String,
+//        @Part("parPhone") parPhone: String,
+//        @Part("parNRC") parNRC: String,
+//        @Part("parAddress") parAddress: String,
+//        @Part("parGmail") parGmail: String, // Corrected to parGmail
+//        @Part("parStatus") parStatus: String,
+//        @Part parProfile: MultipartBody.Part?
+//    ): Response<ApiResponse>
+
+    @FormUrlEncoded
+    @POST("reset_teacher_password.php")
+    suspend fun resetTeacherPassword(
+        @Field("trID") trID: String
+    ): Response<ApiResponse>
+
+
+
+    @FormUrlEncoded
+    @POST("reset_parent_password.php")
+    suspend fun resetParentPassword(
+        @Field("parID") parID: String
+    ): Response<ApiResponse>
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
 
         fun create(): ApiService {
             val logging = HttpLoggingInterceptor().apply {
-                setLevel(HttpLoggingInterceptor.Level.BODY)
+                setLevel(HttpLoggingInterceptor.Level.BODY) // Logs request and response bodies
             }
 
             val httpClient = OkHttpClient.Builder()
@@ -254,25 +293,24 @@ interface ApiService {
     }
 }
 
-// --- NEW DATA CLASS FOR TEACHER PASSWORD CHANGE REQUEST ---
-data class TeacherPasswordChangeRequest(
-    @SerializedName("trID") val trID: String,
-    @SerializedName("currentPassword") val currentPassword: String,
-    @SerializedName("newPassword") val newPassword: String
-)
-// --- END NEW DATA CLASS ---
-
-
-// --- Existing Data Classes (provided for completeness, ensure they are in ApiService.kt or imported) ---
+// --- DATA CLASSES ---
 
 // Generic response for simple success/failure messages
 data class ApiResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("logo_url") val logoUrl: String? = null
+    @SerializedName("logo_url") val logoUrl: String? = null // General purpose for any logo/profile url
 )
 
-// --- School Related Data Classes ---
+// School Related
+data class SchoolRequest(
+    @SerializedName("school_name") val schoolName: String,
+    @SerializedName("school_logo_base64") val schoolLogoBase64: String?,
+    @SerializedName("school_status") val schoolStatus: String,
+    @SerializedName("date") val date: String,
+    @SerializedName("theme_color") val themeColor: String
+)
+
 data class SchoolListResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
@@ -309,7 +347,8 @@ data class SchoolUpdateRequest(
     @SerializedName("school_logo_base64") val schoolLogoBase64: String? = null
 )
 
-// --- Admin Related Data Classes ---
+
+// Admin (Non-Main Admin) Related
 data class AdminListResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
@@ -341,14 +380,13 @@ data class AdminUpdateRequest(
     @SerializedName("admin_profile_base64") val adminProfileBase64: String? = null
 )
 
-// This data class is used for BOTH Admin's self-change and Main Admin's reset/change of an Admin
 data class AdminPasswordChangeRequest(
     @SerializedName("admin_id") val adminId: String,
     @SerializedName("current_password") val currentPassword: String,
     @SerializedName("new_password") val newPassword: String
 )
 
-// --- Main Admin Related Data Classes ---
+// Main Admin Related
 data class MainAdmin(
     @SerializedName("madminID") val madminID: String,
     @SerializedName("madminName") val madminName: String,
@@ -374,7 +412,7 @@ data class MainAdminPasswordChangeRequest(
     @SerializedName("new_password") val newPassword: String
 )
 
-// --- Login Endpoints ---
+// Login Related
 data class LoginRequest(
     @SerializedName("email") val email: String,
     @SerializedName("password") val password: String
@@ -400,7 +438,7 @@ data class AdminLoginInfo(
     @SerializedName("school_id") val schoolId: String
 )
 
-// --- Franchise Specific Data Classes ---
+// Franchise Specific
 data class FranchiseRequest(
     @SerializedName("frName") val frName: String,
     @SerializedName("frAddress") val frAddress: String,
@@ -441,23 +479,20 @@ data class FranchiseUpdateRequest(
     @SerializedName("frPhone") val frPhone: String,
     @SerializedName("frGmail") val frGmail: String,
     @SerializedName("frStatus") val frStatus: String
-
 )
 
-// For adding a new program
+// Program Related
 data class AddProgramRequest(
     @SerializedName("pgName") val pgName: String,
     @SerializedName("pgStatus") val pgStatus: String
 )
 
-// Response for adding a program
 data class ProgramAddResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("pgId") val pgId: String? // Include the newly generated Program ID
+    @SerializedName("pgId") val pgId: String?
 )
 
-// For linking a program to a franchise
 data class AddFraProRequest(
     @SerializedName("frID") val frID: String,
     @SerializedName("pgID") val pgID: String
@@ -466,14 +501,14 @@ data class AddFraProRequest(
 data class ProgramCountResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("count") val count: Int // Assuming PHP returns a direct count
+    @SerializedName("count") val count: Int
 )
 
 data class Program(
     @SerializedName("pgID") val pgID: String,
     @SerializedName("pgName") val pgName: String,
     @SerializedName("pgStatus") val pgStatus: String,
-    @SerializedName("frName") val frName: String,
+    @SerializedName("frName") val frName: String, // Assuming this comes from a join
     @SerializedName("created_at") val programCreatedAt: String
 )
 
@@ -488,12 +523,11 @@ data class ProgramStatusUpdateRequest(
     @SerializedName("pgStatus") val pgStatus: String
 )
 
-// Data class for fetching single program details
 data class ProgramDetailsResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("program") val program: ProgramDetail? = null, // Detail for a single program
-    @SerializedName("selected_franchises") val selectedFranchises: List<SelectedFranchise>? = null // List of linked franchises
+    @SerializedName("program") val program: ProgramDetail? = null,
+    @SerializedName("selected_franchises") val selectedFranchises: List<SelectedFranchise>? = null
 )
 
 data class ProgramDetail(
@@ -515,7 +549,7 @@ data class UpdateProgramRequest(
     @SerializedName("selectedFranchiseIDs") val selectedFranchiseIDs: List<String>
 )
 
-// class
+// Class Related
 data class ClassCountResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
@@ -525,25 +559,22 @@ data class ClassCountResponse(
 data class AddClassRequest(
     @SerializedName("clName") val clName: String,
     @SerializedName("clStatus") val clStatus: String,
-    @SerializedName("pgID") val pgID: String // Program ID for the class
+    @SerializedName("pgID") val pgID: String
 )
 
-// For adding a class response
 data class AddClassResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("clID") val clID: String? // Newly generated class ID
+    @SerializedName("clID") val clID: String?
 )
 
-
-// For fetching classes
 data class Class(
     @SerializedName("clID") val clID: String,
     @SerializedName("clName") val clName: String,
     @SerializedName("clStatus") val clStatus: String,
-    @SerializedName("pgID") val pgID: String, // Program ID associated with the class
-    @SerializedName("pgName") val pgName: String? = null, // Program Name (optional, fetched via join)
-    @SerializedName("classCreatedAt") val classCreatedAt: String? = null // Created at timestamp
+    @SerializedName("pgID") val pgID: String,
+    @SerializedName("pgName") val pgName: String? = null,
+    @SerializedName("classCreatedAt") val classCreatedAt: String? = null
 )
 
 data class ClassesResponse(
@@ -552,20 +583,17 @@ data class ClassesResponse(
     @SerializedName("classes") val classes: List<Class>?
 )
 
-// For getting class details
 data class ClassDetailsResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
-    @SerializedName("classObj") val classObj: Class? // Using 'classObj' to avoid Kotlin keyword 'class'
+    @SerializedName("classObj") val classObj: Class?
 )
 
-// For updating class status (deactivate/activate)
 data class ClassStatusUpdateRequest(
     @SerializedName("clID") val clID: String,
     @SerializedName("clStatus") val clStatus: String
 )
 
-// For updating class details
 data class UpdateClassRequest(
     @SerializedName("clID") val clID: String,
     @SerializedName("clName") val clName: String,
@@ -578,6 +606,7 @@ data class UpdateClassResponse(
     @SerializedName("message") val message: String
 )
 
+// Teacher Related
 data class AddTeacherResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
@@ -605,3 +634,47 @@ data class TeacherDetailsResponse(
     @SerializedName("message") val message: String,
     @SerializedName("teacher") val teacher: Teacher?
 )
+
+data class TeacherPasswordChangeRequest(
+    @SerializedName("trID") val trID: String,
+    @SerializedName("currentPassword") val currentPassword: String,
+    @SerializedName("newPassword") val newPassword: String
+)
+
+// Parent Related
+data class AddParentResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("parID") val parID: String? = null,
+    @SerializedName("profile_url") val profileUrl: String? = null
+)
+
+data class Parent(
+    @SerializedName("parID") val parID: String,
+    @SerializedName("parName") val parName: String,
+    @SerializedName("parPhone") val parPhone: String,
+    @SerializedName("parNRC") val parNRC: String,
+    @SerializedName("parAddress") val parAddress: String,
+    @SerializedName("parGmail") val parGmail: String, // Corrected to parGmail
+    @SerializedName("parStatus") val parStatus: String,
+    @SerializedName("parProfile") val parProfileUrl: String?,
+    @SerializedName("schID") val schID: String
+)
+
+data class ParentListResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("parents") val parents: List<Parent>?
+)
+
+data class ParentDetailsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("parent") val parent: Parent?
+)
+
+//data class ParentPasswordChangeRequest(
+//    @SerializedName("parID") val parID: String,
+//    @SerializedName("currentPassword") val currentPassword: String,
+//    @SerializedName("newPassword") val newPassword: String
+//)
