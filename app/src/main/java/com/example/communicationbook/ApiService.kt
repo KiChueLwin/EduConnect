@@ -17,17 +17,20 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
+import android.os.Parcelable
+
+
 
 interface ApiService {
 
-    // --- School Management Endpoints ---
+    // --- School Management Endpoints
     @POST("add_school.php")
     suspend fun addSchool(@Body request: SchoolRequest): Response<ApiResponse>
 
     @GET("get_schools.php")
     suspend fun getSchools(@Query("query") searchQuery: String? = null): Response<SchoolListResponse>
 
-    @GET("get_school_details.php") // Keep this if used elsewhere
+    @GET("get_school_details.php")
     suspend fun getSchoolDetails(@Query("school_id") schoolId: String): Response<SchoolDetailsResponse>
 
     @GET("get_school_details_by_id.php")
@@ -43,7 +46,7 @@ interface ApiService {
     @POST("update_school_details.php")
     suspend fun updateSchoolDetails(@Body request: SchoolUpdateRequest): Response<ApiResponse>
 
-    // --- Admin (Non-Main Admin) Management Endpoints ---
+    // --- Admin (Non-Main Admin) Management Endpoints
     @GET("get_admins_by_school.php")
     suspend fun getAdminsBySchool(
         @Query("schID") schID: String,
@@ -70,7 +73,7 @@ interface ApiService {
         @Field("status") status: String
     ): Response<ApiResponse>
 
-    @GET("get_admin_details.php") // Keep this if used elsewhere
+    @GET("get_admin_details.php")
     suspend fun getAdminDetails(@Query("admin_id") adminId: String): Response<AdminDetailsResponse>
 
     @GET("get_admin_profile.php")
@@ -79,13 +82,13 @@ interface ApiService {
     @POST("update_admin_profile.php")
     suspend fun updateAdminDetails(@Body request: AdminUpdateRequest): Response<ApiResponse>
 
-    @POST("change_admin_password.php") // Existing
+    @POST("change_admin_password.php")
     suspend fun changeAdminPassword(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
 
     @POST("change_password_by_admin.php") // For Admin changing THEIR OWN password
     suspend fun changePasswordForAdmin(@Body request: AdminPasswordChangeRequest): Response<ApiResponse>
 
-    // --- Main Admin Management Endpoints ---
+    // --- Main Admin Management Endpoints
     @GET("get_main_admin_details.php")
     suspend fun getMainAdminDetails(@Query("madminID") madminID: String): Response<MainAdminDetailsResponse>
 
@@ -95,14 +98,14 @@ interface ApiService {
     @POST("change_main_admin_password.php")
     suspend fun changeMainAdminPassword(@Body request: MainAdminPasswordChangeRequest): Response<ApiResponse>
 
-    // --- Login Endpoints ---
+    // --- Login Endpoints
     @POST("madmin_login.php")
     suspend fun mainAdminLogin(@Body request: LoginRequest): Response<MainAdminLoginResponse>
 
     @POST("admin_login.php")
     suspend fun adminLogin(@Body request: LoginRequest): Response<AdminLoginResponse>
 
-    // --- Franchise Endpoints ---
+    // --- Franchise Endpoints
     @POST("add_franchise.php")
     suspend fun addFranchise(@Body request: FranchiseRequest): Response<ApiResponse>
 
@@ -218,7 +221,7 @@ interface ApiService {
         @Part("parPhone") parPhone: String,
         @Part("parNRC") parNRC: String,
         @Part("parAddress") parAddress: String,
-        @Part("parGmail") parGmail: String, // Corrected to parGmail
+        @Part("parGmail") parGmail: String,
         @Part("parPassword") parPassword: String,
         @Part("parStatus") parStatus: String,
         @Part("schID") schID: String,
@@ -241,32 +244,53 @@ interface ApiService {
         @Field("parStatus") parStatus: String
     ): Response<ApiResponse>
 
-//    @Multipart
-//    @POST("update_parent.php")
-//    suspend fun updateParent(
-//        @Part("parID") parID: String,
-//        @Part("parName") parName: String,
-//        @Part("parPhone") parPhone: String,
-//        @Part("parNRC") parNRC: String,
-//        @Part("parAddress") parAddress: String,
-//        @Part("parGmail") parGmail: String, // Corrected to parGmail
-//        @Part("parStatus") parStatus: String,
-//        @Part parProfile: MultipartBody.Part?
-//    ): Response<ApiResponse>
-
     @FormUrlEncoded
     @POST("reset_teacher_password.php")
     suspend fun resetTeacherPassword(
         @Field("trID") trID: String
     ): Response<ApiResponse>
 
-
-
     @FormUrlEncoded
     @POST("reset_parent_password.php")
     suspend fun resetParentPassword(
         @Field("parID") parID: String
     ): Response<ApiResponse>
+
+    @Multipart
+    @POST("add_student.php")
+    suspend fun addStudent(
+        @Part("stName") stName: String,
+        @Part("stDob") stDob: String,
+        @Part("stAddress") stAddress: String,
+        @Part("stGmail") stGmail: String,
+        @Part("stPassword") stPassword: String,
+        @Part("stStatus") stStatus: String,
+        @Part("parID") parID: String,
+        @Part("schID") schID: String,
+        @Part stProfile: MultipartBody.Part?
+    ): Response<AddStudentResponse>
+
+
+    @GET("get_students.php")
+    suspend fun getStudents(
+        @Query("schID") schoolId: String,
+        @Query("stStatus") studentStatus: String = "Active"
+    ): Response<GetStudentsResponse>
+
+    @FormUrlEncoded
+    @POST("update_student_status.php")
+    suspend fun updateStudentStatus(
+        @Field("stID") stID: String,
+        @Field("stStatus") stStatus: String
+    ): Response<AddStudentResponse>
+
+    @FormUrlEncoded
+    @POST("reset_student_password.php")
+    suspend fun resetStudentPassword(
+        @Field("stID") stID: String
+    ): Response<AddStudentResponse>
+
+
 
     companion object {
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
@@ -293,7 +317,7 @@ interface ApiService {
     }
 }
 
-// --- DATA CLASSES ---
+// --- ALL DATA CLASSES (CONTINUED) ---
 
 // Generic response for simple success/failure messages
 data class ApiResponse(
@@ -303,13 +327,9 @@ data class ApiResponse(
 )
 
 // School Related
-data class SchoolRequest(
-    @SerializedName("school_name") val schoolName: String,
-    @SerializedName("school_logo_base64") val schoolLogoBase64: String?,
-    @SerializedName("school_status") val schoolStatus: String,
-    @SerializedName("date") val date: String,
-    @SerializedName("theme_color") val themeColor: String
-)
+// Reconfirm `SchoolRequest` import if it's external, otherwise move its definition here.
+// Assuming SchoolRequest is correctly imported from `com.example.communicationbook.data.SchoolRequest`
+// If it's a data class that should also be here, then you'd need to define it below.
 
 data class SchoolListResponse(
     @SerializedName("status") val status: String,
@@ -346,7 +366,6 @@ data class SchoolUpdateRequest(
     @SerializedName("theme_color") val themeColor: String,
     @SerializedName("school_logo_base64") val schoolLogoBase64: String? = null
 )
-
 
 // Admin (Non-Main Admin) Related
 data class AdminListResponse(
@@ -642,7 +661,7 @@ data class TeacherPasswordChangeRequest(
 )
 
 // Parent Related
-data class AddParentResponse(
+data class AddParentResponse( // Note: This might be redundant if ApiResponse can cover it
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("parID") val parID: String? = null,
@@ -655,7 +674,7 @@ data class Parent(
     @SerializedName("parPhone") val parPhone: String,
     @SerializedName("parNRC") val parNRC: String,
     @SerializedName("parAddress") val parAddress: String,
-    @SerializedName("parGmail") val parGmail: String, // Corrected to parGmail
+    @SerializedName("parGmail") val parGmail: String,
     @SerializedName("parStatus") val parStatus: String,
     @SerializedName("parProfile") val parProfileUrl: String?,
     @SerializedName("schID") val schID: String
@@ -673,8 +692,32 @@ data class ParentDetailsResponse(
     @SerializedName("parent") val parent: Parent?
 )
 
-//data class ParentPasswordChangeRequest(
-//    @SerializedName("parID") val parID: String,
-//    @SerializedName("currentPassword") val currentPassword: String,
-//    @SerializedName("newPassword") val newPassword: String
-//)
+// --- STUDENT MANAGEMENT DATA CLASSES (NEWLY ADDED) ---
+
+data class Student(
+    @SerializedName("stID") val stID: String,
+    @SerializedName("stName") val stName: String,
+    @SerializedName("stDob") val stDob: String,
+    @SerializedName("stAddress") val stAddress: String,
+    @SerializedName("stGmail") val stGmail: String,
+    @SerializedName("stStatus") val stStatus: String,
+    @SerializedName("stProfile") val stProfile: String?,
+    @SerializedName("parID") val parID: String,
+    @SerializedName("schID") val schID: String
+)
+
+
+data class GetStudentsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("students") val students: List<Student>?
+)
+
+
+data class AddStudentResponse( // Reused for Add/Update/Reset Student response
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("stID") val stID: String? = null, // Option
+    @SerializedName("profile_url") val profileUrl: String? = null
+)
+// --- END STUDENT MANAGEMENT DATA CLASSES ---

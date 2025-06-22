@@ -18,10 +18,13 @@
         android:theme="@style/Theme.CommunicationBook"
         tools:targetApi="31">
         <activity
-            android:name=".ParentSelectionActivity"
+            android:name=".StudentListActivity"
             android:exported="false" />
         <activity
             android:name=".AddStudentActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ParentSelectionActivity"
             android:exported="false" />
         <activity
             android:name=".ParentListActivity"

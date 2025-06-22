@@ -22,18 +22,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
-            <ImageView
-                android:id="@+id/iconProfileUpdateAdmin"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/ic_profile"
-                android:contentDescription="Profile Icon"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:tint="#A91A24"
-                android:layout_marginStart="16dp" />
-
             <TextView
                 android:id="@+id/updateAdminTitle"
                 android:layout_width="0dp"
@@ -43,27 +31,12 @@
                 android:textSize="28sp"
                 android:textStyle="bold"
                 android:gravity="center"
-                app:layout_constraintStart_toEndOf="@id/iconProfileUpdateAdmin"
-                app:layout_constraintEnd_toStartOf="@id/iconBackUpdateAdmin"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp" />
-
-            <ImageView
-                android:id="@+id/iconBackUpdateAdmin"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:src="@drawable/ic_arrow_back"
-                android:contentDescription="Go Back"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:tint="#A91A24"
-                android:layout_marginEnd="16dp" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

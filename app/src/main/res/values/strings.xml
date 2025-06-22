@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Communication Book</string>
     <string-array name="program_status_options">
@@ -9,4 +10,7 @@
         <item>Active</item>
         <item>Inactive</item>
     </string-array>
+
+
+
 </resources>

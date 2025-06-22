@@ -2,7 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     id("androidx.navigation.safeargs.kotlin")
-    id("org.jetbrains.kotlin.kapt")
+
+   
 }
 
 android {
@@ -67,12 +68,14 @@ dependencies {
 
     // Glide
     implementation("com.github.bumptech.glide:glide:4.16.0")
-    kapt("com.github.bumptech.glide:compiler:4.16.0")
+    // kapt("com.github.bumptech.glide:compiler:4.16.0")
 
     implementation ("com.makeramen:roundedimageview:2.3.0")
     implementation ("de.hdodenhof:circleimageview:3.1.0")
 
     implementation ("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
     implementation ("androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
+
+
 
 }

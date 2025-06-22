@@ -34,7 +34,7 @@
         android:id="@+id/iconProfileSchoolList"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:src="@drawable/ic_profile"
+        android:src="@drawable/ic_person"
         android:contentDescription="Profile Icon"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"

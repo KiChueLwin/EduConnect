@@ -229,11 +229,18 @@ class AddClassActivity : AppCompatActivity() {
                         if (apiResponse != null && apiResponse.status == "success") {
                             Toast.makeText(this@AddClassActivity, apiResponse.message, Toast.LENGTH_LONG).show()
                             Log.d(TAG, "Class '${className}' added successfully.")
-                            etClassName.text?.clear()
-                            spinnerClassStatus.setSelection(0)
-                            spinnerProgram.setSelection(0) // Reset program spinner
-                            // Optionally, refresh the dashboard class count if you implement a mechanism for it,
-                            // or just let onResume of AdminDashboardActivity handle it.
+                            finish()
+
+                            val intent = Intent(this@AddClassActivity, AdminDashboardActivity::class.java).apply {
+
+
+                                putExtra("admin_id", adminId)
+                                putExtra("school_id", schoolId)
+
+                            }
+                            startActivity(intent)
+
+
                         } else {
                             val message = apiResponse?.message ?: "Unknown error adding class."
                             Toast.makeText(this@AddClassActivity, "Failed to add class: $message", Toast.LENGTH_LONG).show()

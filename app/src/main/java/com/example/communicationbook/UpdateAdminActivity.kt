@@ -1,4 +1,3 @@
-
 package com.example.communicationbook
 
 import android.app.Activity
@@ -34,9 +33,8 @@ class UpdateAdminActivity : AppCompatActivity() {
     private var adminId: String? = null
 
     private var selectedImageBitmap: Bitmap? = null
-    private var isNewImageSelected: Boolean = false // Flag to track if a new image was selected
+    private var isNewImageSelected: Boolean = false
 
-    // ActivityResultLauncher for image selection
     private val pickImageLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
@@ -45,8 +43,8 @@ class UpdateAdminActivity : AppCompatActivity() {
                     try {
                         val inputStream: InputStream? = contentResolver.openInputStream(it)
                         selectedImageBitmap = BitmapFactory.decodeStream(inputStream)
-                        binding.imageViewAdminProfile.setImageBitmap(selectedImageBitmap) // Update UI
-                        isNewImageSelected = true // Mark that a new image is selected
+                        binding.imageViewAdminProfile.setImageBitmap(selectedImageBitmap)
+                        isNewImageSelected = true
                     } catch (e: Exception) {
                         Log.e("UpdateAdminActivity", "Error loading image: ${e.message}")
                         Toast.makeText(this, "Failed to load image", Toast.LENGTH_SHORT).show()
@@ -60,31 +58,27 @@ class UpdateAdminActivity : AppCompatActivity() {
         binding = ActivityUpdateAdminBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Get admin ID from the intent
         adminId = intent.getStringExtra("ADMIN_ID") ?: run {
             Toast.makeText(this, "Admin ID not provided.", Toast.LENGTH_LONG).show()
             finish()
             return
         }
 
-        // Make Admin ID non-editable
         binding.txtAdminId.setText(adminId)
         binding.txtAdminId.isEnabled = false
 
-        // Load existing admin data
         adminId?.let { loadAdminDetails(it) }
 
-        // Button Listeners
         binding.btnPickProfileImage.setOnClickListener {
             openImageChooser()
         }
 
-        binding.iconBackUpdateAdmin.setOnClickListener { // Use the header back icon
+        binding.btnBack.setOnClickListener {
             onBackPressedDispatcher.onBackPressed()
         }
 
         binding.btnUpdateAdmin.setOnClickListener {
-            updateAdmin() // Call the new update function
+            updateAdmin()
         }
     }
 
@@ -93,7 +87,7 @@ class UpdateAdminActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
-                    apiService.getAdminDetails(id) // Re-use getAdminDetails API
+                    apiService.getAdminDetails(id)
                 }
 
                 if (response.isSuccessful) {
@@ -102,7 +96,7 @@ class UpdateAdminActivity : AppCompatActivity() {
                         populateUI(adminDetailsResponse.admin)
                     } else {
                         Toast.makeText(this@UpdateAdminActivity, adminDetailsResponse?.message ?: "Admin not found.", Toast.LENGTH_LONG).show()
-                        finish() // Close activity if admin not found
+                        finish()
                     }
                 } else {
                     val errorBody = response.errorBody()?.string()
@@ -131,7 +125,6 @@ class UpdateAdminActivity : AppCompatActivity() {
             binding.radioAdminStatusInactive.isChecked = true
         }
 
-        // Load profile image using Glide
         admin.profileUrl?.let { url ->
             if (url.isNotEmpty()) {
                 Glide.with(this)
@@ -150,15 +143,13 @@ class UpdateAdminActivity : AppCompatActivity() {
         pickImageLauncher.launch(intent)
     }
 
-    // New function to handle the update logic
     private fun updateAdmin() {
-        val id = adminId // Already retrieved from intent
+        val id = adminId
         val name = binding.txtAdminName.text.toString().trim()
         val gmail = binding.txtAdminGmail.text.toString().trim()
         val phone = binding.txtAdminPhone.text.toString().trim()
         val status = if (binding.radioAdminStatusActive.isChecked) "Active" else "Inactive"
 
-        // Basic input validation
         if (id.isNullOrEmpty() || name.isEmpty() || gmail.isEmpty() || phone.isEmpty()) {
             Toast.makeText(this, "Please fill all required fields.", Toast.LENGTH_SHORT).show()
             return
@@ -168,11 +159,9 @@ class UpdateAdminActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // Prepare base64 string for profile image if a new one was selected
                 val profileBase64: String? = if (isNewImageSelected && selectedImageBitmap != null) {
                     bitmapToBase64(selectedImageBitmap!!)
                 } else {
-                    // If no new image selected, send null to PHP to indicate no change.
                     null
                 }
 
@@ -193,8 +182,8 @@ class UpdateAdminActivity : AppCompatActivity() {
                     val apiResponse = response.body()
                     if (apiResponse?.status == "success") {
                         Toast.makeText(this@UpdateAdminActivity, apiResponse.message, Toast.LENGTH_LONG).show()
-                        setResult(Activity.RESULT_OK) // Indicate success to previous activity
-                        finish() // Close the update activity
+                        setResult(Activity.RESULT_OK)
+                        finish()
                     } else {
                         Toast.makeText(this@UpdateAdminActivity, apiResponse?.message ?: "Admin update failed.", Toast.LENGTH_LONG).show()
                         Log.e("UpdateAdminActivity", "API Error: ${apiResponse?.message}")
@@ -215,7 +204,7 @@ class UpdateAdminActivity : AppCompatActivity() {
 
     private fun bitmapToBase64(bitmap: Bitmap): String {
         val byteArrayOutputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream) // PNG for transparency
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
         val byteArray = byteArrayOutputStream.toByteArray()
         return Base64.encodeToString(byteArray, Base64.DEFAULT)
     }

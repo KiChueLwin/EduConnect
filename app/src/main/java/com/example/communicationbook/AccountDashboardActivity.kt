@@ -67,8 +67,6 @@ class AccountDashboardActivity : AppCompatActivity() {
         schoolId = intent.getStringExtra("school_id")
 
 
-
-
         if (adminId == null || schoolId == null) {
 
             Toast.makeText(this, "Admin ID or School ID not found. Cannot manage accounts.", Toast.LENGTH_LONG).show()
@@ -188,18 +186,20 @@ class AccountDashboardActivity : AppCompatActivity() {
 
         cardAddStudent.setOnClickListener {
 
-            Toast.makeText(this, "Adding Student Account...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Navigating to Add Student Account...", Toast.LENGTH_SHORT).show()
 
-           // TODO: Create AddStudentActivity and uncomment this:
+            // TODO: Create AddStudentActivity and uncomment this: // <-- REMOVE THIS LINE
 
+            val intent = Intent(this, AddStudentActivity::class.java).apply {
+                putExtra("admin_id", adminId)
+                putExtra("school_id", schoolId)
+            }
+            startActivity(intent)
 
 
         }
 
     }
-
-
-
 
 
     private fun navigateToAdminDashboard(selectedTab: String) {
