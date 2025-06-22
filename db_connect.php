@@ -3,7 +3,7 @@
 $servername = "localhost";
 $username = "root";
 $password = "";
-$dbname = "communicationbook"; 
+$dbname = "db_communicationbook"; 
 
 
 $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
