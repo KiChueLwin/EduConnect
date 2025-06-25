@@ -17,9 +17,7 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
-import android.os.Parcelable
-
-
+// import android.os.Parcelable // Keep this import if it's genuinely used by other data classes in this file
 
 interface ApiService {
 
@@ -98,12 +96,21 @@ interface ApiService {
     @POST("change_main_admin_password.php")
     suspend fun changeMainAdminPassword(@Body request: MainAdminPasswordChangeRequest): Response<ApiResponse>
 
-    // --- Login Endpoints
+    // --- Login Endpoints (Using @Body LoginRequest, removed @Query duplicates) ---
     @POST("madmin_login.php")
     suspend fun mainAdminLogin(@Body request: LoginRequest): Response<MainAdminLoginResponse>
 
     @POST("admin_login.php")
     suspend fun adminLogin(@Body request: LoginRequest): Response<AdminLoginResponse>
+
+    @POST("teacher_login.php")
+    suspend fun teacherLogin(@Body request: LoginRequest): Response<TeacherLoginResponse>
+
+    @POST("parent_login.php")
+    suspend fun parentLogin(@Body request: LoginRequest): Response<ParentLoginResponse>
+
+    @POST("student_login.php")
+    suspend fun studentLogin(@Body request: LoginRequest): Response<StudentLoginResponse>
 
     // --- Franchise Endpoints
     @POST("add_franchise.php")
@@ -128,6 +135,7 @@ interface ApiService {
     @POST("update_franchise_details.php")
     suspend fun updateFranchiseDetails(@Body request: FranchiseUpdateRequest): Response<ApiResponse>
 
+    // --- Program Endpoints
     @POST("add_program.php")
     suspend fun addProgram(@Body request: AddProgramRequest): Response<ProgramAddResponse>
 
@@ -142,9 +150,6 @@ interface ApiService {
         @Query("schID") schID: String
     ): Response<ProgramListResponse>
 
-    @GET("get_class_count_by_school.php")
-    suspend fun getClassCountBySchool(@Query("schID") schID: String): Response<ClassCountResponse>
-
     @POST("update_program_status.php")
     suspend fun updateProgramStatus(
         @Body request: ProgramStatusUpdateRequest
@@ -155,6 +160,10 @@ interface ApiService {
 
     @POST("update_program.php")
     suspend fun updateProgram(@Body request: UpdateProgramRequest): Response<ApiResponse>
+
+    // --- Class Endpoints
+    @GET("get_class_count_by_school.php") // Ensure this is present
+    suspend fun getClassCountBySchool(@Query("schID") schID: String): Response<ClassCountResponse>
 
     @POST("add_class.php")
     suspend fun addClass(@Body request: AddClassRequest): Response<AddClassResponse>
@@ -171,6 +180,7 @@ interface ApiService {
     @POST("update_class.php")
     suspend fun updateClass(@Body request: UpdateClassRequest): Response<UpdateClassResponse>
 
+    // --- Teacher Management Endpoints
     @Multipart
     @POST("add_teacher.php")
     suspend fun addTeacher(
@@ -256,6 +266,7 @@ interface ApiService {
         @Field("parID") parID: String
     ): Response<ApiResponse>
 
+    // --- STUDENT MANAGEMENT ENDPOINTS ---
     @Multipart
     @POST("add_student.php")
     suspend fun addStudent(
@@ -269,7 +280,6 @@ interface ApiService {
         @Part("schID") schID: String,
         @Part stProfile: MultipartBody.Part?
     ): Response<AddStudentResponse>
-
 
     @GET("get_students.php")
     suspend fun getStudents(
@@ -290,14 +300,69 @@ interface ApiService {
         @Field("stID") stID: String
     ): Response<AddStudentResponse>
 
+    // --- Post Category Endpoints ---
+    @FormUrlEncoded
+    @POST("add_post_category.php")
+    suspend fun addPostCategory(
+        @Field("catName") catName: String,
+        @Field("schID") schID: String
+    ): Response<ApiResponse>
 
+    @GET("get_post_category_count.php")
+    suspend fun getPostCategoryCount(@Query("schID") schID: String): Response<PostCategoryCountResponse>
+
+    @GET("get_post_categories.php")
+    suspend fun getPostCategories(
+        @Query("schID") schID: String,
+        @Query("catStatus") catStatus: String = "Active"
+    ): Response<PostCategoryListResponse>
+
+    @FormUrlEncoded
+    @POST("update_post_category_status.php")
+    suspend fun updatePostCategoryStatus(
+        @Field("catID") catID: String,
+        @Field("catStatus") catStatus: String
+    ): Response<ApiResponse>
+
+    @GET("get_active_post_categories.php")
+    suspend fun getActivePostCategories(@Query("schID") schID: String): Response<PostCategoryListResponse>
+
+    // --- Teacher Post Creation (Main Post) Endpoints ---
+    @FormUrlEncoded
+    @POST("create_post.php")
+    suspend fun createPost(
+        @Field("trID") trID: String,
+        @Field("catID") catID: String,
+        @Field("postTitle") postTitle: String,
+        @Field("postDesc") postDesc: String,
+        @Field("schID") schID: String
+    ): Response<CreatePostResponse> // Corrected return type
+
+    @Multipart
+    @POST("upload_post_image.php")
+    suspend fun uploadPostImage(@Part image: MultipartBody.Part): Response<UploadImageResponse>
+
+    @FormUrlEncoded
+    @POST("add_post_detail.php")
+    suspend fun addPostDetail(
+        @Field("postID") postID: String,
+        @Field("pdType") pdType: String,
+        @Field("pdContent") pdContent: String,
+        @Field("pdOrder") pdOrder: Int
+    ): Response<AddPostDetailResponse>
+
+    @GET("get_social_posts.php")
+    suspend fun getSocialPosts(@Query("schID") schID: String): Response<SocialPostsResponse>
 
     companion object {
+        // IMPORTANT: Ensure this BASE_URL is correct for your setup.
+        // For Android emulator, "http://10.0.2.2:8080/CommunicationBookAPI/" works for your host machine's localhost on port 8080.
+        // For a physical device, this must be your machine's actual local IP address (e.g., "http://192.168.1.X:8080/CommunicationBookAPI/").
         const val BASE_URL = "http://10.0.2.2:8080/CommunicationBookAPI/"
 
         fun create(): ApiService {
             val logging = HttpLoggingInterceptor().apply {
-                setLevel(HttpLoggingInterceptor.Level.BODY) // Logs request and response bodies
+                setLevel(HttpLoggingInterceptor.Level.BODY)
             }
 
             val httpClient = OkHttpClient.Builder()
@@ -317,7 +382,7 @@ interface ApiService {
     }
 }
 
-// --- ALL DATA CLASSES (CONTINUED) ---
+// --- ALL DATA CLASSES ---
 
 // Generic response for simple success/failure messages
 data class ApiResponse(
@@ -326,10 +391,16 @@ data class ApiResponse(
     @SerializedName("logo_url") val logoUrl: String? = null // General purpose for any logo/profile url
 )
 
+// NEW: Response for creating a main post (to get the generated postID)
+data class CreatePostResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("postID") val postID: String? // The newly generated post ID
+)
+
 // School Related
-// Reconfirm `SchoolRequest` import if it's external, otherwise move its definition here.
 // Assuming SchoolRequest is correctly imported from `com.example.communicationbook.data.SchoolRequest`
-// If it's a data class that should also be here, then you'd need to define it below.
+// If `SchoolRequest` is a data class defined directly in ApiService.kt, it would be here.
 
 data class SchoolListResponse(
     @SerializedName("status") val status: String,
@@ -344,13 +415,17 @@ data class School(
 )
 
 data class SchoolDetail(
+    // Reverted to 'id' and 'name' for compatibility with existing activities
     @SerializedName("id") val id: String,
     @SerializedName("name") val name: String,
-    @SerializedName("logo_url") val logoUrl: String?,
-    @SerializedName("status") val status: String? = null,
-    @SerializedName("create_date") val createDate: String? = null,
-    @SerializedName("theme_color") val themeColor: String? = null
+    @SerializedName("schAddress") val address: String?,
+    @SerializedName("schContact") val contact: String?,
+    @SerializedName("schLogoUrl") val logoUrl: String?,
+    @SerializedName("status") val status: String? = null, // Ensure status is here
+    @SerializedName("schThemeColor") val themeColor: String?,
+    @SerializedName("schCreatedDate") val createDate: String?
 )
+
 
 data class SchoolDetailsResponse(
     @SerializedName("status") val status: String,
@@ -661,7 +736,7 @@ data class TeacherPasswordChangeRequest(
 )
 
 // Parent Related
-data class AddParentResponse( // Note: This might be redundant if ApiResponse can cover it
+data class AddParentResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("parID") val parID: String? = null,
@@ -692,8 +767,7 @@ data class ParentDetailsResponse(
     @SerializedName("parent") val parent: Parent?
 )
 
-// --- STUDENT MANAGEMENT DATA CLASSES (NEWLY ADDED) ---
-
+// Student Related
 data class Student(
     @SerializedName("stID") val stID: String,
     @SerializedName("stName") val stName: String,
@@ -706,18 +780,144 @@ data class Student(
     @SerializedName("schID") val schID: String
 )
 
-
 data class GetStudentsResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("students") val students: List<Student>?
 )
 
-
-data class AddStudentResponse( // Reused for Add/Update/Reset Student response
+data class AddStudentResponse(
     @SerializedName("status") val status: String,
     @SerializedName("message") val message: String,
     @SerializedName("stID") val stID: String? = null, // Option
     @SerializedName("profile_url") val profileUrl: String? = null
 )
-// --- END STUDENT MANAGEMENT DATA CLASSES ---
+
+// Teacher Login Response
+data class TeacherLoginResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String,
+    @SerializedName("teacher_info") val teacherInfo: TeacherLoginInfo?
+)
+
+data class TeacherLoginInfo(
+    @SerializedName("trID") val trID: String,
+    @SerializedName("trName") val trName: String,
+    @SerializedName("trMail") val trMail: String,
+    @SerializedName("schID") val schID: String
+)
+
+// Parent Login Response
+data class ParentLoginResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String,
+    @SerializedName("parent_info") val parentInfo: ParentLoginInfo?
+)
+
+data class ParentLoginInfo(
+    @SerializedName("parID") val parID: String,
+    @SerializedName("parName") val parName: String,
+    @SerializedName("parGmail") val parGmail: String,
+    @SerializedName("schID") val schID: String
+)
+
+// Student Login Response
+data class StudentLoginResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String,
+    @SerializedName("student_info") val studentInfo: StudentLoginInfo?
+)
+
+data class StudentLoginInfo(
+    @SerializedName("stID") val stID: String,
+    @SerializedName("stName") val stName: String,
+    @SerializedName("stGmail") val stGmail: String,
+    @SerializedName("parID") val parID: String,
+    @SerializedName("schID") val schID: String
+)
+
+// Post Category
+data class PostCategoryCountResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("count") val count: Int
+)
+
+data class PostCategory(
+    @SerializedName("catID") val catID: String,
+    @SerializedName("catName") val catName: String,
+    @SerializedName("catStatus") val catStatus: String,
+    @SerializedName("schID") val schID: String
+)
+
+data class PostCategoryListResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("categories") val categories: List<PostCategory>?
+)
+
+// Response for image upload
+data class UploadImageResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("image_url") val imageUrl: String?, // The URL of the uploaded image
+    @SerializedName("filename") val filename: String? // The unique filename on the server
+)
+
+// Response for adding a post detail
+data class AddPostDetailResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("pdID") val pdID: String? // The newly generated post detail ID
+)
+
+// Data class to represent a content block on the client side
+// This is NOT directly mapped to a backend response, but used internally by the app
+data class PostContentBlock(
+    var type: String, // "TEXT" or "IMAGE"
+    var content: String? = null, // The text or the remote URL for image
+    var order: Int = 0, // Order in the list
+    var localUri: String? = null // Temporary local URI for image selection
+)
+
+// Data classes for fetching post details (future step, but good to think about)
+data class PostDetail(
+    @SerializedName("pdID") val pdID: String,
+    @SerializedName("postID") val postID: String,
+    @SerializedName("pdType") val pdType: String,
+    @SerializedName("pdContent") val pdContent: String,
+    @SerializedName("pdOrder") val pdOrder: Int,
+    @SerializedName("pdStatus") val pdStatus: String,
+    @SerializedName("pdDate") val pdDate: String
+)
+
+data class PostDetailsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("details") val details: List<PostDetail>?
+)
+
+// Data class for a single post detail within a fetched post
+data class FetchedPostDetail(
+    @SerializedName("pdID") val pdID: String,
+    @SerializedName("pdType") val pdType: String,
+    @SerializedName("pdContent") val pdContent: String,
+    @SerializedName("pdOrder") val pdOrder: Int
+)
+
+// Data class for a single fetched post
+data class FetchedPost(
+    @SerializedName("postID") val postID: String,
+    @SerializedName("trName") val trName: String, // Teacher's name
+    @SerializedName("postTitle") val postTitle: String,
+    @SerializedName("postDesc") val postDesc: String,
+    @SerializedName("postCreated") val postCreated: String,
+    @SerializedName("details") val details: List<FetchedPostDetail>? // List of content blocks
+)
+
+// Main response data class for social posts API
+data class SocialPostsResponse(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("posts") val posts: List<FetchedPost>? // List of all posts
+)
