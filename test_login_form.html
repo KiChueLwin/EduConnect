@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Login API</title>
+</head>
+<body>
+    <h2>Test Login API</h2>
+    <form action="http://localhost:8080/CommunicationBookAPI/madmin_login.php" method="POST">
+        <label for="email">Email:</label><br>
+        <input type="email" id="email" name="email" value="admin@gmail.com"><br><br>
+        <label for="password">Password:</label><br>
+        <input type="password" id="password" name="password" value="admin"><br><br>
+        <input type="submit" value="Submit">
+    </form>
+    <hr>
+    <h3>API Response:</h3>
+    <pre id="response"></pre>
+
+    <script>
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent default form submission
+            const form = e.target;
+            const formData = new FormData(form);
+            const jsonObject = {};
+            formData.forEach((value, key) => {
+                jsonObject[key] = value;
+            });
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(jsonObject)
+            })
+            .then(response => response.text()) // Get as text first to catch non-JSON errors
+            .then(text => {
+                document.getElementById('response').textContent = text;
+                try {
+                    const json = JSON.parse(text);
+                    console.log(json); // Log parsed JSON to console
+                } catch (e) {
+                    console.error("Could not parse JSON:", e, text);
+                }
+            })
+            .catch(error => {
+                document.getElementById('response').textContent = 'Network error: ' + error;
+                console.error('Network error:', error);
+            });
+        });
+    </script>
+</body>
+</html>
