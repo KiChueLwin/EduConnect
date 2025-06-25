@@ -1,29 +1,22 @@
 <?php
-// madmin_login.php
 
-// REMOVE TEMPORARY PHP ERROR DISPLAY SETTINGS for production.
-// error_reporting(E_ALL);
-// ini_set('display_errors', 1);
-
-// Include your database connection file.
 include 'db_connect.php';
 
-$response = array(); // Initialize response array to build the JSON response.
+$response = array(); 
 
-// Check if the request method is POST.
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $json_data = file_get_contents("php://input");
     $data = json_decode($json_data, true);
 
     $email = $data['email'] ?? '';
-    $password = $data['password'] ?? ''; // This is the plain-text password from the client.
+    $password = $data['password'] ?? ''; 
 
-    if (empty($email) || empty(trim($password))) { // Added trim for password too
+    if (empty($email) || empty(trim($password))) { 
         $response['success'] = false;
         $response['message'] = "Email and password are required.";
     } else {
-        // Prepare statement to fetch the stored HASHED password for the given email.
-        // The column 'madminPassword' should now store the hashed password.
+        
         $stmt = $conn->prepare("SELECT madminID, madminGmail, madminPassword FROM mainadmin WHERE madminGmail = ?");
 
         if ($stmt === false) {
@@ -37,25 +30,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($result->num_rows > 0) {
                 $user = $result->fetch_assoc();
-                $hashedPassword = $user['madminPassword']; // Retrieve the hashed password from the database.
+                $hashedPassword = $user['madminPassword']; // Retrieve the hashed password
 
-                // Use password_verify() to securely compare the submitted plain-text password
-                // with the hashed password retrieved from the database.
+                // compare plain text pwd and hashed pwd
                 if (password_verify($password, $hashedPassword)) {
-                    // Login successful.
+
+                    // successful
                     $response['success'] = true;
                     $response['message'] = "Login successful.";
                     $response['user_id'] = $user['madminID'];
                     $response['email'] = $user['madminGmail'];
                 } else {
-                    // Password does not match the hash.
+
+                    // Password does not match the hash
                     $response['success'] = false;
-                    $response['message'] = "Invalid credentials."; // Generic message for security
+                    $response['message'] = "Invalid password"; 
                 }
             } else {
-                // Email not found.
+                // Email error
                 $response['success'] = false;
-                $response['message'] = "Invalid credentials."; // Generic message for security
+                $response['message'] = "Invalid email"; 
             }
             $stmt->close();
         }
@@ -65,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $response['message'] = "Invalid request method. Only POST is allowed.";
 }
 
-header('Content-Type: application/json'); // Ensure the content type is set to JSON
+header('Content-Type: application/json'); 
 echo json_encode($response);
 
 $conn->close();
