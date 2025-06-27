@@ -7,7 +7,7 @@ error_reporting(E_ALL);
 
 header("Content-Type: application/json");
 
-include 'db_connect.php'; 
+include 'db_connect.php'; // Include your database connection details
 
 $response = array();
 
@@ -24,7 +24,6 @@ if ($conn->connect_error) {
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $trID = $_GET['trID'] ?? '';
     $schID = $_GET['schID'] ?? '';
-    $postStatus = 'Active'; // Only fetch active posts
 
     if (empty($trID) || empty($schID)) {
         $response['status'] = "error";
@@ -34,82 +33,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         exit();
     }
 
-    // Fetch posts created by the specific teacher for the given school and status
-    $posts = [];
-    $stmt_posts = $conn->prepare("
+    $posts = array();
+
+    // SQL query to fetch posts created by a specific teacher, including post details and category name, and teacher name
+    // Important: Use LEFT JOIN for postdetail in case a post has no details yet
+    $sql = "
         SELECT 
             p.postID, 
+            p.trID,
+            t.trName AS teacherName, -- Explicitly select teacherName from the teacher table
+            p.catID,
+            c.catName AS categoryName, 
             p.postTitle, 
             p.postDesc, 
-            p.postCreated,
-            c.catName AS categoryName, -- Fetch category name for display
-            t.trName AS teacherName   -- Fetch teacher name (though it's the logged-in teacher, useful for consistency)
+            p.postStatus, 
+            p.postCreated, 
+            p.schID,
+            pd.pdID, 
+            pd.pdType, 
+            pd.pdContent, 
+            pd.pdOrder
         FROM posts p
-        JOIN category c ON p.catID = c.catID
-        JOIN teacher t ON p.trID = t.trID
-        WHERE p.trID = ? AND p.schID = ? AND p.postStatus = ?
-        ORDER BY p.postCreated DESC
-    ");
+        JOIN teacher t ON p.trID = t.trID -- Join with teacher table to get teacher name
+        JOIN category c ON p.catID = c.catID 
+        LEFT JOIN postdetail pd ON p.postID = pd.postID
+        WHERE p.trID = ? AND p.schID = ? AND p.postStatus = 'Active' -- Filter by active status
+        ORDER BY p.postCreated DESC, pd.pdOrder ASC
+    ";
 
-    if ($stmt_posts === false) {
-        error_log("get_teacher_posts.php: Failed to prepare posts statement: " . $conn->error);
+    $stmt = $conn->prepare($sql);
+    if ($stmt === false) {
+        error_log("get_teacher_posts.php: Failed to prepare statement: " . $conn->error);
         $response['status'] = "error";
-        $response['message'] = "Failed to prepare posts query.";
+        $response['message'] = "Failed to prepare query.";
         echo json_encode($response);
         $conn->close();
         exit();
     }
 
-    $stmt_posts->bind_param("sss", $trID, $schID, $postStatus);
-    $stmt_posts->execute();
-    $result_posts = $stmt_posts->get_result();
+    $stmt->bind_param("ss", $trID, $schID);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-    if ($result_posts->num_rows === 0) {
-        $response['status'] = "success";
-        $response['message'] = "No active posts found for this teacher in this school.";
-        $response['posts'] = [];
-        echo json_encode($response);
-        $stmt_posts->close();
-        $conn->close();
-        exit();
-    }
+    $groupedPosts = [];
 
-    while ($row_post = $result_posts->fetch_assoc()) {
-        $current_post_id = $row_post['postID'];
-        $post_details = [];
-
-        // For each post, fetch its details from postdetail
-        $stmt_details = $conn->prepare("SELECT pdID, pdType, pdContent, pdOrder FROM postdetail WHERE postID = ? ORDER BY pdOrder ASC");
-        if ($stmt_details === false) {
-            error_log("get_teacher_posts.php: Failed to prepare postdetail statement for postID " . $current_post_id . ": " . $conn->error);
-            // Continue to next post, or handle error more strictly if needed
-        } else {
-            $stmt_details->bind_param("s", $current_post_id);
-            $stmt_details->execute();
-            $result_details = $stmt_details->get_result();
-
-            while ($row_detail = $result_details->fetch_assoc()) {
-                $post_details[] = $row_detail;
-            }
-            $stmt_details->close();
+    while ($row = $result->fetch_assoc()) {
+        $postID = $row['postID'];
+        if (!isset($groupedPosts[$postID])) {
+            $groupedPosts[$postID] = [
+                'postID' => $row['postID'],
+                'trID' => $row['trID'],
+                'teacherName' => $row['teacherName'], // Ensure teacherName is included
+                'catID' => $row['catID'],
+                'categoryName' => $row['categoryName'],
+                'postTitle' => $row['postTitle'],
+                'postDesc' => $row['postDesc'],
+                'postStatus' => $row['postStatus'],
+                'postCreated' => $row['postCreated'],
+                'schID' => $row['schID'],
+                'details' => []
+            ];
         }
 
-        // Add post with its details to the main posts array
-        $posts[] = [
-            'postID' => $row_post['postID'],
-            'trName' => $row_post['teacherName'], 
-            'postTitle' => $row_post['postTitle'],
-            'postDesc' => $row_post['postDesc'],
-            'postCreated' => $row_post['postCreated'],
-            'categoryName' => $row_post['categoryName'], 
-            'details' => $post_details
-        ];
+        // Add post details if they exist
+        if ($row['pdID'] !== null) {
+            $groupedPosts[$postID]['details'][] = [
+                'pdID' => $row['pdID'],
+                'pdType' => $row['pdType'],
+                'pdContent' => $row['pdContent'],
+                'pdOrder' => (int)$row['pdOrder']
+            ];
+        }
     }
-    $stmt_posts->close();
 
-    $response['status'] = "success";
-    $response['message'] = "Posts fetched successfully.";
-    $response['posts'] = $posts;
+    // Convert associative array back to indexed array
+    foreach ($groupedPosts as $post) {
+        $posts[] = $post;
+    }
+
+    if (!empty($posts)) {
+        $response['status'] = "success";
+        $response['message'] = "Posts fetched successfully.";
+        $response['posts'] = $posts;
+    } else {
+        $response['status'] = "error";
+        $response['message'] = "No active posts found for this teacher in this school.";
+    }
+
+    $stmt->close();
 
 } else {
     $response['status'] = "error";

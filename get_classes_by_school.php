@@ -26,8 +26,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     // SQL query to fetch classes associated with the given school ID,
     // including the program name for display.
+    // REMOVED 'c.created_at AS classCreatedAt' because it's causing an "Unknown column" error.
     $sql = "
-        SELECT c.clID, c.clName, c.clStatus, c.created_at AS classCreatedAt,
+        SELECT c.clID, c.clName, c.clStatus,
                p.pgID, p.pgName AS pgName
         FROM class c
         JOIN program p ON c.pgID = p.pgID

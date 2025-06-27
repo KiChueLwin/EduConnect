@@ -1,7 +1,7 @@
 <?php
 
 header("Content-Type: application/json");
-include 'db_connect.php'; // Your database connection file
+include 'db_connect.php'; 
 
 $response = array();
 
@@ -51,9 +51,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     "phone" => $admin['adminPhone'],
                     "status" => $admin['adminStatus'],
                     "school_id" => $admin['schID'],
-                    // Construct full URL for the profile picture.
-                    // Assuming adminProfile field stores relative path like 'uploads/admin_profiles/...'
-                    // Adjust the base URL if needed.
                     "profile_url" => ($admin['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $admin['adminProfile'] : null)
                 ];
             } else {
