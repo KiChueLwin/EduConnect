@@ -35,6 +35,7 @@ function unquoteAndTrimString($str) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Android is sending data as form-data, so use $_POST
     $postID = unquoteAndTrimString($_POST['postID'] ?? '');
     $newStatus = "Inactive"; // Hardcode to Inactive for deletion logic
 
@@ -49,34 +50,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Prepare and execute the UPDATE statement
-    $stmt = $conn->prepare("UPDATE posts SET postStatus = ? WHERE postID = ?");
-    if ($stmt === false) {
-        error_log("update_post_status.php: Failed to prepare statement: " . $conn->error);
+    $affectedRows = 0;
+    $tableToUpdate = '';
+    $idColumn = '';
+    $statusColumn = '';
+
+    // Determine which table to update based on postID prefix
+    if (strpos($postID, 'POST') === 0) { // Check if postID starts with 'POST'
+        $tableToUpdate = 'posts';
+        $idColumn = 'postID';
+        $statusColumn = 'postStatus';
+        error_log("update_post_status.php: Detected Social Post ID: $postID. Updating 'posts' table.");
+    } elseif (strpos($postID, 'ACP') === 0) { // Check if postID starts with 'ACP'
+        $tableToUpdate = 'all_categories_post';
+        $idColumn = 'acpID';
+        $statusColumn = 'acpStatus'; // Assuming the status column in all_categories_post is 'acpStatus'
+        error_log("update_post_status.php: Detected Targeted Post ID: $postID. Updating 'all_categories_post' table.");
+    } else {
         $response['status'] = "error";
-        $response['message'] = "Failed to prepare update statement.";
+        $response['message'] = "Invalid Post ID format. Cannot determine post type.";
+        error_log("update_post_status.php: Invalid Post ID format: $postID.");
+        echo json_encode($response);
+        $conn->close();
+        exit();
+    }
+
+    // Prepare and execute the UPDATE statement dynamically
+    $stmt = $conn->prepare("UPDATE $tableToUpdate SET $statusColumn = ? WHERE $idColumn = ?");
+    if ($stmt === false) {
+        error_log("update_post_status.php: Failed to prepare statement for $tableToUpdate: " . $conn->error);
+        $response['status'] = "error";
+        $response['message'] = "Failed to prepare update statement for $tableToUpdate.";
         echo json_encode($response);
         $conn->close();
         exit();
     }
 
     $stmt->bind_param("ss", $newStatus, $postID);
-    error_log("update_post_status.php: Binding parameters: newStatus=$newStatus, postID=$postID");
+    error_log("update_post_status.php: Binding parameters: newStatus=$newStatus, postID=$postID (for table $tableToUpdate)");
 
     if ($stmt->execute()) {
-        if ($stmt->affected_rows > 0) {
+        $affectedRows = $stmt->affected_rows;
+        if ($affectedRows > 0) {
             $response['status'] = "success";
-            $response['message'] = "Post status updated to Inactive successfully.";
-            error_log("update_post_status.php: Post $postID status updated to Inactive.");
+            $response['message'] = "Post status updated to Inactive successfully in $tableToUpdate.";
+            error_log("update_post_status.php: Post $postID status updated to Inactive in $tableToUpdate. Affected rows: $affectedRows.");
         } else {
             $response['status'] = "error";
-            $response['message'] = "Post not found or status already Inactive.";
-            error_log("update_post_status.php: No rows affected for postID $postID. Possibly not found or already Inactive.");
+            $response['message'] = "Post not found in $tableToUpdate or status already Inactive.";
+            error_log("update_post_status.php: No rows affected for postID $postID in $tableToUpdate. Possibly not found or already Inactive.");
         }
     } else {
         $response['status'] = "error";
-        $response['message'] = "Failed to update post status: " . $stmt->error;
-        error_log("update_post_status.php: Error executing statement: " . $stmt->error);
+        $response['message'] = "Failed to update post status in $tableToUpdate: " . $stmt->error;
+        error_log("update_post_status.php: Error executing statement for $tableToUpdate: " . $stmt->error);
     }
 
     $stmt->close();

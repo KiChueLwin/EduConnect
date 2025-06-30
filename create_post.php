@@ -5,9 +5,9 @@ ini_set('display_errors', 0); // Set to 0 for production, 1 for debugging
 ini_set('display_startup_errors', 0); // Set to 0 for production, 1 for debugging
 error_reporting(E_ALL); // Log all errors
 
-header("Content-Type: application/json"); // Always send JSON header
+header("Content-Type: application/json"); 
 
-include 'db_connect.php'; // Include your database connection details
+include 'db_connect.php'; 
 
 $response = array();
 
