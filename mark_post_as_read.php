@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Extract parameters, providing empty strings as defaults if not present
     $userID = $data['userID'] ?? '';
-    $userType = $data['userType'] ?? ''; // e.g., "Teacher", "Student", "Parent"
+    $userType = $data['userType'] ?? ''; 
     $postID = $data['postID'] ?? '';
 
     // Validate required parameters
@@ -57,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $userIDColumn = 'stID';
             break;
         case 'Parent':
-            $userTable = 'parent';
-            $userIDColumn = 'parID'; // Assuming 'parID' is the ID column in your 'parent' table
+            $userTable = 'parents';
+            $userIDColumn = 'parID'; 
             break;
         default:
             $response['status'] = "error";
