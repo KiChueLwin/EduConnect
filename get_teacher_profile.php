@@ -47,16 +47,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     if ($result->num_rows > 0) {
         $teacher = $result->fetch_assoc();
 
-        // --- IMPORTANT CHANGE STARTS HERE ---
+        // --- IMPORTANT CHANGE ---
         // Prepend your base URL to the relative image path
-        $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; // <<--- YOU MUST CHANGE THIS TO YOUR ACTUAL BASE URL
+        $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; 
         $full_profile_url = null;
         if (!empty($teacher['trProfile'])) {
-            $full_profile_url = $base_url . str_replace('\\', '/', $teacher['trProfile']); // Replace backslashes for URL consistency
+            // Ensure forward slashes for URLs, even if database stored backslashes
+            $full_profile_url = $base_url . str_replace('\\', '/', $teacher['trProfile']); 
         }
         $teacher['trProfileUrl'] = $full_profile_url; // Assign to a new key for clarity in Android
-        unset($teacher['trProfile']); // Remove the old relative path if you want
-        // --- IMPORTANT CHANGE ENDS HERE ---
+        unset($teacher['trProfile']); // Remove the old relative path, as trProfileUrl is now the canonical one for the app
+        // --- END IMPORTANT CHANGE ---
 
         $response['status'] = "success";
         $response['message'] = "Teacher profile fetched successfully.";
