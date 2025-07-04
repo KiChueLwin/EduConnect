@@ -26,42 +26,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $response['message'] = "School ID is missing.";
     } else {
         
-        $stmt = $conn->prepare("SELECT schID, schName, schLogo, schCreateDate FROM school WHERE schID = ?");
+        $stmt = $conn->prepare("SELECT schID, schName, schLogo, schCreateDate, schColor FROM school WHERE schID = ?"); // Added schColor back for completeness
 
         if ($stmt === false) {
             $response['status'] = "error";
             $response['message'] = "Failed to prepare statement: " . $conn->error;
         } else {
-            // Bind the school ID parameter to the prepared statement
-            // 's' indicates the parameter is a string
             $stmt->bind_param("s", $schoolId);
-            
-            // Execute the prepared statement
             $stmt->execute();
-            
-            // Get the result set from the executed statement
             $result = $stmt->get_result();
 
             if ($result->num_rows > 0) {
-                // Fetch the associative array for the school details
                 $school = $result->fetch_assoc();
                 
+                // --- CRITICAL DEBUGGING LINES START HERE ---
+                error_log("DEBUG PHP: --- Processing School ID: " . $schoolId . " ---");
+                error_log("DEBUG PHP: Raw schLogo from DB: '" . ($school['schLogo'] ?? 'NULL/NotSet') . "' (Type: " . gettype($school['schLogo']) . ")");
+                error_log("DEBUG PHP: Is schLogo empty() in PHP? " . (empty($school['schLogo']) ? 'Yes' : 'No'));
+                error_log("DEBUG PHP: Boolean evaluation of schLogo in PHP? " . (!!$school['schLogo'] ? 'True' : 'False')); // Explicitly force boolean conversion
+                // --- CRITICAL DEBUGGING LINES END HERE ---
+
                 $response['status'] = "success";
                 $response['message'] = "School details retrieved successfully.";
+                
+                $base_logo_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; 
+                $logo_full_url = null;
+
+                if (!empty($school['schLogo'])) { // This is equivalent to your ternary check, but perhaps more explicit
+                     $logo_full_url = $base_logo_url . $school['schLogo'];
+                     error_log("DEBUG PHP: Constructed logo_full_url: " . $logo_full_url);
+                } else {
+                    error_log("DEBUG PHP: schLogo was empty, logo_full_url remains null. Setting placeholder in Android.");
+                }
+
                 $response['school'] = [
                     "id" => $school['schID'],
-                    "name" => $school['schName'], // Retrieved school name
-                
-                    "created_date" => $school['schCreateDate'], // Map schCreateDate from DB to 'created_date' in JSON
-                    // Construct full URL for the logo. Adjust the base URL if needed.
-                    // Assuming schLogo field stores relative path like 'uploads/school_logos/...'
-                    "logo_url" => ($school['schLogo'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $school['schLogo'] : null)
+                    "name" => $school['schName'], 
+                    "created_date" => $school['schCreateDate'],
+                    "theme_color" => $school['schColor'],
+                    "logo_url" => $logo_full_url
                 ];
             } else {
                 $response['status'] = "error";
                 $response['message'] = "School not found.";
             }
-            // Close the statement
             $stmt->close();
         }
     }
@@ -70,10 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $response['message'] = "Invalid request method. Only GET is allowed.";
 }
 
-// Encode the response array to JSON and output it
 echo json_encode($response);
-
-// Close the database connection
 $conn->close();
 
 ?>
