@@ -25,8 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     }
 
     // Fetch class details along with its associated program details
+    // REMOVED 'c.classCreatedAt' as it does not exist in your 'class' table.
     $sql = "
-        SELECT c.clID, c.clName, c.clStatus, c.created_at AS classCreatedAt,
+        SELECT c.clID, c.clName, c.clStatus,
                p.pgID, p.pgName AS pgName, p.pgStatus AS pgStatus
         FROM class c
         JOIN program p ON c.pgID = p.pgID
@@ -50,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $class_data = $result->fetch_assoc();
         $response['status'] = "success";
         $response['message'] = "Class details retrieved successfully.";
-        $response['classObj'] = $class_data; // Naming it classObj to avoid conflict with 'class' keyword in PHP
+        $response['classObj'] = $class_data; 
     } else {
         $response['status'] = "error";
         $response['message'] = "Class not found.";

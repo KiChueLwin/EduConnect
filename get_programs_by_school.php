@@ -24,14 +24,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         exit();
     }
 
-    // This query fetches programs associated with the given school ID.
-    // It joins program, frapro, and franchise tables.
+    // CORRECTED SQL QUERY:
+    // Now selecting franchise name (f.frName) and program creation date (p.created_at)
     $sql = "
-        SELECT DISTINCT p.pgID, p.pgName, p.pgStatus
+        SELECT 
+            p.pgID, 
+            p.pgName, 
+            p.pgStatus,
+            f.frName,          -- Added: Franchise Name
+            p.created_at       -- Added: Program Created Date
         FROM program p
         JOIN frapro fp ON p.pgID = fp.pgID
         JOIN franchise f ON fp.frID = f.frID
-        WHERE f.schID = ? AND p.pgStatus = 'Active'; -- Assuming you only want active programs
+        WHERE f.schID = ? 
+        AND p.pgStatus = 'Active'
+        ORDER BY p.created_at DESC; -- Optional: Order by creation date for consistent listing
     ";
 
     $stmt = $conn->prepare($sql);
@@ -50,6 +57,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $programs = array();
     if ($result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) {
+            // Ensure all expected fields are present, even if null in DB
+            $row['frName'] = $row['frName'] ?? null;
+            $row['created_at'] = $row['created_at'] ?? null;
             $programs[] = $row;
         }
         $response['status'] = "success";
