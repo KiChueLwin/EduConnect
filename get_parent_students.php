@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if ($stmt = $conn->prepare($sql)) {
         $stmt->bind_param("ss", $parentId, $schoolId);
         $stmt->execute();
-        $result = $stmt->get_result();
+        $result = $stmt->get_result();  // test
 
         $students = array();
         if ($result->num_rows > 0) {
