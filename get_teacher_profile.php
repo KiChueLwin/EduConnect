@@ -47,17 +47,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     if ($result->num_rows > 0) {
         $teacher = $result->fetch_assoc();
 
-        // --- IMPORTANT CHANGE ---
+        // --- CORRECTED CHANGE ---
         // Prepend your base URL to the relative image path
-        $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; 
-        $full_profile_url = null;
+        $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
+
         if (!empty($teacher['trProfile'])) {
             // Ensure forward slashes for URLs, even if database stored backslashes
-            $full_profile_url = $base_url . str_replace('\\', '/', $teacher['trProfile']); 
+            // AND OVERWRITE the 'trProfile' key with the full URL
+            $teacher['trProfile'] = $base_url . str_replace('\\', '/', $teacher['trProfile']);
+
+            // Debugging line (optional, but useful to keep during testing)
+            error_log("DEBUG PHP (get_teacher_profile.php): Constructed full_profile_url: " . $teacher['trProfile']);
+        } else {
+            // Ensure trProfile is explicitly null if no path exists, to match Kotlin's String?
+            $teacher['trProfile'] = null;
+            error_log("DEBUG PHP (get_teacher_profile.php): trProfile is empty or null from DB. Sending null.");
         }
-        $teacher['trProfileUrl'] = $full_profile_url; // Assign to a new key for clarity in Android
-        unset($teacher['trProfile']); // Remove the old relative path, as trProfileUrl is now the canonical one for the app
-        // --- END IMPORTANT CHANGE ---
+        // --- END CORRECTED CHANGE ---
+        // DO NOT unset($teacher['trProfile']); anymore
 
         $response['status'] = "success";
         $response['message'] = "Teacher profile fetched successfully.";
