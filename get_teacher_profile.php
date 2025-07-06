@@ -7,7 +7,7 @@ error_reporting(E_ALL);
 
 header("Content-Type: application/json");
 
-include 'db_connect.php'; // Include your database connection details
+include 'db_connect.php';
 
 $response = array();
 
@@ -47,8 +47,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     if ($result->num_rows > 0) {
         $teacher = $result->fetch_assoc();
 
-        // --- CORRECTED CHANGE ---
-        // Prepend your base URL to the relative image path
         $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
 
         if (!empty($teacher['trProfile'])) {

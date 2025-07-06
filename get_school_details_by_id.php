@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $response['school'] = [
                     "id" => $school['schID'],
                     "name" => $school['schName'], 
-                    "created_date" => $school['schCreateDate'],
+                    "create_date" => $school['schCreateDate'],
                     "theme_color" => $school['schColor'],
                     "logo_url" => $logo_full_url
                 ];
