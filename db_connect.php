@@ -6,7 +6,7 @@ $password = "";
 $dbname = "db_communicationbook"; 
 
 
-$base_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
+$base_url = "http://54.254.252.5/";
 
 
 $conn = new mysqli($servername, $username, $password, $dbname);

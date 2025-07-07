@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     if ($result->num_rows > 0) {
         $teacher = $result->fetch_assoc();
 
-        $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
+        $base_url = "http://54.254.252.5/";
 
         if (!empty($teacher['trProfile'])) {
             // Ensure forward slashes for URLs, even if database stored backslashes

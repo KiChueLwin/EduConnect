@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 $response['status'] = "success";
                 $response['message'] = "School details retrieved successfully.";
                 
-                $base_logo_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; 
+                $base_logo_url = "http://54.254.252.5/"; 
                 $logo_full_url = null;
 
                 if (!empty($school['schLogo'])) { // This is equivalent to your ternary check, but perhaps more explicit

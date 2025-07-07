@@ -57,7 +57,7 @@ if ($result->num_rows > 0) {
             "id" => $row['adminID'],
             "name" => $row['adminName'],
             "gmail" => $row['adminGmail'],
-            "profile_url" => ($row['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $row['adminProfile'] : null)
+            "profile_url" => ($row['adminProfile'] ? "http://54.254.252.5/" . $row['adminProfile'] : null)
         ];
     }
     echo json_encode(["status" => "success", "message" => "Admins retrieved successfully.", "admins" => $admins]);

@@ -8,7 +8,7 @@ header("Content-Type: application/json");
 
 $response = array();
 $upload_dir = 'uploads/posts/'; // IMPORTANT: Adjust this path as needed
-$api_root_path = '/CommunicationBookAPI/'; // IMPORTANT: Adjust this to your actual API root path
+$api_root_path = '/'; // IMPORTANT: Adjust this to your actual API root path
 
 if (!is_dir($upload_dir)) {
     if (!mkdir($upload_dir, 0755, true)) {
