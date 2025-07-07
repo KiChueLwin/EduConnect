@@ -65,7 +65,7 @@ $schools = [];
 if ($result->num_rows > 0) {
     // Construct the full URL for the logo
     // !!! IMPORTANT: Adjust this base URL to match your server where images are hosted !!!
-    $base_logo_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; 
+    $base_logo_url = "http://54.254.252.5/"; 
 
     while ($row = $result->fetch_assoc()) {
         $logo_full_url = null;

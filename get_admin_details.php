@@ -56,7 +56,7 @@ if ($result->num_rows > 0) {
         "gmail" => $row['adminGmail'],
         "status" => $row['adminStatus'],
         
-        "profile_url" => ($row['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $row['adminProfile'] : null),
+        "profile_url" => ($row['adminProfile'] ? "http://54.254.252.5/" . $row['adminProfile'] : null),
         "school_id" => $row['schID'] // Include school_id if needed for future logic 
     ];
     error_log("DEBUG: get_admin_details.php - Admin found: " . json_encode($admin));

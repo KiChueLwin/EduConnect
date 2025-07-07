@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     "phone" => $admin['adminPhone'],
                     "status" => $admin['adminStatus'],
                     "school_id" => $admin['schID'],
-                    "profile_url" => ($admin['adminProfile'] ? "http://10.0.2.2:8080/CommunicationBookAPI/" . $admin['adminProfile'] : null)
+                    "profile_url" => ($admin['adminProfile'] ? "http://54.254.252.5/" . $admin['adminProfile'] : null)
                 ];
             } else {
                 $response['status'] = "error";

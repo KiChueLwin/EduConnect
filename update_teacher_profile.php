@@ -120,7 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Return the new profile URL to the app for immediate display if updated, or the existing one
             // This response to the app should be the full URL, even if the DB stores relative.
             if ($profilePath !== null) {
-                 $base_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; // Your server's base URL
+                 $base_url = "http://54.254.252.5/"; // Your server's base URL
                 $response['profile_url'] = $base_url . $profilePath; // Send full URL to app
             } else {
                 // Fetch the current profile URL from DB if no new image was uploaded

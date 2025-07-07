@@ -27,7 +27,7 @@ if ($conn->connect_error) {
 
 // Base URL for profile images (ADJUST THIS TO YOUR ACTUAL BASE URL)
 // For emulator, use 10.0.2.2. For physical device, use your computer's local IP.
-$base_url = "http://10.0.2.2:8080/CommunicationBookAPI/"; // Ensure this matches your server's access URL
+$base_url = "http://54.254.252.5/"; // Ensure this matches your server's access URL
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // Get the parent ID from the GET request

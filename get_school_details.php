@@ -65,7 +65,7 @@ if ($result->num_rows > 0) {
 
     
     // For emulator accessing localhost:
-    $base_logo_url = "http://10.0.2.2:8080/CommunicationBookAPI/";
+    $base_logo_url = "http://54.254.252.5/";
     $logo_full_url = null;
 
     // Construct the full URL for the logo if schLogo is not empty
